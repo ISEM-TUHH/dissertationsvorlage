@@ -188,6 +188,12 @@
   block(width: 100%, height: zeilen * raster - raster-phase, spacing: 0pt, inhalt)
 })
 
+/// Ein Rasterblock beginnt an der Oberkante eines Zeilenkastens. Ein anderer
+/// Schriftgrad hat eine andere Oberlaenge, seine erste Grundlinie laege
+/// darum neben dem Raster; `auf-grundlinie` rueckt sie zurecht. Die
+/// Oberlaenge von 0,95 em ist an Ueberschriften und Beschriftungen gemessen.
+#let auf-grundlinie(groesze, inhalt) = move(dy: (10pt - groesze) * 0.95, inhalt)
+
 /// Rasterblock mit Vorlauf: `vor` leere Rasterzeilen ueber dem Inhalt.
 #let raster-block(inhalt, vor: 1, nach: 0, luft: 0pt, sticky: false) = block(
   above: vor * raster + raster-phase,
@@ -400,6 +406,10 @@
   // sie fehlt.
   set line(stroke: 1pt + schwarz)
   set table(stroke: 1pt + schwarz)
+  // Tabellenzeilen sind eine Rasterzeile hoch: der Zeilenkasten plus je
+  // eine halbe Phase oben und unten. Mehrzeilige Zellen laufen im
+  // Zeilenschritt des Flieszttextes weiter.
+  set table(inset: (x: 5pt, y: raster-phase / 2))
 
   // ── Schmale geschuetzte Leerzeichen ─────────────────────────────────────
   // Mehrgliedrige Abkuerzungen. Die laengste Form steht zuerst, damit
@@ -519,7 +529,7 @@
       }
     })
     if groesze == 18pt { v(kapitel-abstand-oben, weak: false) }
-    raster-block(vor: 0, luft: 6pt, sticky: true, koerper)
+    raster-block(vor: 0, luft: 6pt, sticky: true, auf-grundlinie(groesze, koerper))
   }
 
   show heading.where(level: 2).or(heading.where(level: 3)).or(heading.where(level: 4)): it => {
@@ -527,7 +537,7 @@
     let groesze = heading-size.at(str(stufe), default: 10pt)
     // Eine Rasterzeile Vorlauf, der Rest wird auf volle Zeilen aufgerundet;
     // `sticky` haelt die Ueberschrift beim folgenden Text.
-    raster-block(vor: 1, luft: 6pt, sticky: true,
+    raster-block(vor: 1, luft: 6pt, sticky: true, auf-grundlinie(groesze,
       text(font: display-font, size: groesze, weight: "bold", {
         if it.numbering != none {
           nummeriert(
@@ -539,7 +549,7 @@
           set par(justify: false, hanging-indent: heading-hang, first-line-indent: 0pt)
           it.body
         }
-      }))
+      })))
   }
 
   // ── Abbildungen und Tabellen ────────────────────────────────────────────
@@ -551,8 +561,15 @@
   // Abbildung samt Beschriftung belegt volle Rasterzeilen, damit der Text
   // darunter wieder auf dem Raster steht.
   set figure(gap: raster - raster-phase)
-  show figure: it => raster-block(vor: 1, nach: 1, luft: 0pt, it)
+  // Die letzte Tabellenzeile ragt um ihren halben Zellenrand unter den
+  // Zeilenkasten; das zaehlt beim Aufrunden nicht mit.
+  show figure: it => raster-block(vor: 1, nach: 1, it,
+    luft: if it.kind == table { -raster-phase / 2 } else { 0pt })
   show figure.where(kind: table): set figure.caption(position: top)
+  // Ueber einer Tabelle belegt die Beschriftung volle Rasterzeilen, danach
+  // bleibt eine Zeile frei; die halbe Phase gleicht den Zellenrand aus, so
+  // dass die Tabellenzeilen im Raster stehen.
+  show figure.where(kind: table): set figure(gap: raster + raster-phase / 2)
 
   // Die Beschriftung ist kein Flieszttext: sie steht einen Grad kleiner,
   // ohne Blocksatz und mit haengendem Einzug, damit sie sich auch bei
@@ -560,17 +577,21 @@
   show figure.caption: it => context {
     set align(left)
     set text(size: beschriftung-groesze)
+    // Zeilenschritt des Rasters, auch beim kleineren Grad.
     set par(
       justify: false,
-      leading: leading-em,
+      leading: raster - zeilenkasten * beschriftung-groesze,
       hanging-indent: 0pt,
       first-line-indent: 0pt,
     )
-    block(width: 100%, {
+    let inhalt = block(width: 100%, {
       text(fill: label-color, weight: "bold", [#it.supplement #it.counter.display(it.numbering)])
       h(0.45em)
       it.body
     })
+    // Oben belegt die Beschriftung volle Rasterzeilen, ihre Grundlinien
+    // stehen auf denen des Flieszttextes.
+    if it.position == top { auf-raster(auf-grundlinie(beschriftung-groesze, inhalt)) } else { inhalt }
   }
 
   // Verweise auf Abbildungen und Tabellen erscheinen fett in Petrol,
@@ -790,8 +811,9 @@
 /// Literaturverzeichnis. Der Koerper wird uebergeben, damit der
 /// `bibliography()`-Aufruf in main.typ stehen bleibt - Typst loest den Pfad
 /// relativ zur aufrufenden Datei auf.
-/// Satz einer Literaturliste wie in der Referenz: Blocksatz, Zeilenschritt
-/// 11,7 pt, 3 pt zwischen den Eintraegen, haengender Einzug 7 mm. Autor und
+/// Satz einer Literaturliste: Blocksatz im Raster des Flieszttextes, ohne
+/// Abstand zwischen den Eintraegen - sie trennt der haengende Einzug von
+/// 7 mm (Word: 11,7 pt Zeilenschritt und 3 pt Abstand). Autor und
 /// Jahr stehen fett - im Literaturverzeichnis setzt das der Zitierstil, in
 /// den Listen der eigenen Veroeffentlichungen und betreuten Arbeiten der
 /// Eintrag selbst (`*Mustermann, M. (2025).*`).
@@ -799,8 +821,8 @@
 #let literaturliste(body) = {
   set par(
     justify: true,
-    leading: 11.7pt - zeilenkasten * 1em,
-    spacing: 3pt,
+    leading: leading-em,
+    spacing: leading-em,
     first-line-indent: 0pt,
     hanging-indent: literatur-einzug,
   )

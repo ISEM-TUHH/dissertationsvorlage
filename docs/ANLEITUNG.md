@@ -343,9 +343,15 @@ Der Innenteil ist als Buch gesetzt, nicht als Bericht:
 **Registerhaltigkeit.** Der Fließtext steht auf einem Raster von 12,9 pt, auch
 Abbildungen, Formeln, Kästen und Überschriften belegen volle Rasterzeilen.
 Die Kapitelüberschrift steht fünf Rasterzeilen unter dem Kopfsteg, vor einer
-Abschnittsüberschrift bleibt eine Rasterzeile frei. Gegenüber der
-Word-Referenz liegen die Überschriften damit einige Punkt anders; dafür
-stehen Vorder- und Rückseite eines Blattes deckungsgleich.
+Abschnittsüberschrift bleibt eine Rasterzeile frei; die erste Grundlinie
+jeder Überschrift liegt auf dem Raster. Tabellenzeilen sind eine Rasterzeile
+hoch, die Beschriftung über einer Tabelle steht ebenfalls im Raster.
+Literaturverzeichnis und die Listen danach laufen im Zeilenschritt des
+Fließtextes, ohne Abstand zwischen den Einträgen. Gegenüber der
+Word-Referenz liegen die Abstände damit einige Punkt anders; dafür stehen
+Vorder- und Rückseite eines Blattes deckungsgleich. Außerhalb des Rasters
+bleiben nur Fußnoten, Beschriftungen unter Abbildungen sowie Deckblatt,
+Impressum und das TUHH-Formular.
 
 Wer eigene Bausteine baut, setzt sie in `raster-block(...)`; der rundet die
 Höhe auf volle Zeilen auf, damit der Text darunter wieder im Raster steht:

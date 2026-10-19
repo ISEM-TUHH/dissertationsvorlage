@@ -195,7 +195,9 @@ und Rückseite eines Blattes auf gleicher Höhe stehen. Im Buch scheint das
 Papier durch; ohne Register sieht man ein leichtes Zittern hinter dem Text.
 Auch die Überschriften belegen volle Rasterzeilen. Ihre Abstände weichen
 deshalb um einige Punkt von der Word-Fassung ab: Kapitelüberschriften stehen
-4,5 pt tiefer, unter Überschriften ist 3,6 bis 4,4 pt mehr Luft.
+4,5 pt tiefer, unter Überschriften ist 3,6 bis 4,4 pt mehr Luft. Ebenso
+stehen Tabellenzeilen und das Literaturverzeichnis im Raster (Word: 11,7 pt
+Zeilenschritt und 3 pt zwischen den Einträgen).
 
 | Maß | Wert |
 |---|---|

@@ -55,7 +55,7 @@ Tabellen werden dagegen #emph[oberhalb] beschriftet:
   table(
     columns: (1fr, 1fr, 1fr),
     align: left,
-    inset: (x: 0pt, y: 4pt),
+    inset: (x: 0pt, y: raster-phase / 2),
     // Farbe ausdruecklich: `0.5pt` allein waere DeviceGray und wuerde im
     // Druck zu vierfarbigem Schwarz - siehe src/isem.typ.
     stroke: (x, y) => (
