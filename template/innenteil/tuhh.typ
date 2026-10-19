@@ -159,9 +159,12 @@
   ]
   v(deckblatt-luecke)
   align(center, str(d.jahr))
+  // Die Betreuung steht wie in der Referenz auf der untersten Zeile, deren
+  // Grundlinie 8,6 pt unter dem Satzspiegel liegt (Word: 544,5 pt). Als
+  // place nimmt sie keinen Platz ein - sie kann das Deckblatt also nicht
+  // auf eine zweite Seite schieben.
   if r.betreuung-auf-deckblatt {
-    v(deckblatt-luecke)
-    align(left, d.betreuung)
+    place(bottom + left, dy: 8.6pt, text(bottom-edge: "baseline", d.betreuung))
   }
   pagebreak()
 }
