@@ -193,8 +193,9 @@ kurz vor der Abgabe.
 Die Zeilen des Fließtextes liegen auf einem Raster von 12,9 pt, sodass Vorder-
 und Rückseite eines Blattes auf gleicher Höhe stehen. Im Buch scheint das
 Papier durch; ohne Register sieht man ein leichtes Zittern hinter dem Text.
-Ausgenommen sind die Überschriften: Sie behalten die Abstände der
-Word-Fassung, der Text darunter rückt entsprechend vom Raster ab.
+Auch die Überschriften belegen volle Rasterzeilen. Ihre Abstände weichen
+deshalb um einige Punkt von der Word-Fassung ab: Kapitelüberschriften stehen
+4,5 pt tiefer, unter Überschriften ist 3,6 bis 4,4 pt mehr Luft.
 
 | Maß | Wert |
 |---|---|

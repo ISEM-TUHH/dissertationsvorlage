@@ -144,15 +144,11 @@
 // Bildunterschriften stehen einen Grad kleiner als der Flieszttext.
 #let beschriftung-groesze = 9pt
 
-// Abstand der Kapitelueberschrift zum Kopfsteg und zum folgenden Text, wie in
-// der Referenz gemessen: Grundlinie 89,6 pt unter der ersten Rasterzeile,
-// 27,5 pt bis zur ersten Textzeile. Die Kapitelseite verlaesst damit - wie
-// in Word - das Raster der uebrigen Seiten.
-#let kapitel-abstand-oben = 5 * raster - 4.5pt
-#let kapitel-kuerzung = 3.6pt
-// Unter einer Abschnittsueberschrift (Ebene 2 bis 4) stehen wie in der
-// Referenz 19,5 pt bis zur naechsten Grundlinie statt zweier Rasterzeilen.
-#let abschnitt-kuerzung = 4.4pt
+// Abstand der Kapitelueberschrift zum Kopfsteg: fuenf Rasterzeilen. Die
+// Abstaende der Ueberschriften folgen dem Raster, nicht den Word-Werten -
+// Word liegt hier einige Punkt daneben (Kapitel 4,5 pt hoeher, unter
+// Ueberschriften 3,6 bis 4,4 pt knapper), verliert damit aber das Register.
+#let kapitel-abstand-oben = 5 * raster
 
 // ── Ueberschriften: Einzuege ──────────────────────────────────────────────
 // Nummer steht am Bundsteg, der Titel an einem festen Tabulator; laeuft der
@@ -186,22 +182,19 @@
 ///
 /// `luft` ist der Mindestabstand, der unter dem Inhalt frei bleiben soll,
 /// bevor auf die naechste Rasterzeile aufgerundet wird.
-///
-/// `kuerzung` nimmt von der aufgerundeten Hoehe wieder etwas weg - fuer die
-/// Ueberschriften, die die Abstaende der Referenz halten statt des Rasters.
-#let auf-raster(inhalt, luft: 0pt, kuerzung: 0pt) = layout(groesze => context {
+#let auf-raster(inhalt, luft: 0pt) = layout(groesze => context {
   let hoehe = measure(inhalt, width: groesze.width).height
   let zeilen = calc.max(1, calc.ceil((hoehe + luft + raster-phase - 0.05pt) / raster))
-  block(width: 100%, height: zeilen * raster - raster-phase - kuerzung, spacing: 0pt, inhalt)
+  block(width: 100%, height: zeilen * raster - raster-phase, spacing: 0pt, inhalt)
 })
 
 /// Rasterblock mit Vorlauf: `vor` leere Rasterzeilen ueber dem Inhalt.
-#let raster-block(inhalt, vor: 1, nach: 0, luft: 0pt, kuerzung: 0pt, sticky: false) = block(
+#let raster-block(inhalt, vor: 1, nach: 0, luft: 0pt, sticky: false) = block(
   above: vor * raster + raster-phase,
   below: nach * raster + raster-phase,
   breakable: false,
   sticky: sticky,
-  auf-raster(inhalt, luft: luft, kuerzung: kuerzung),
+  auf-raster(inhalt, luft: luft),
 )
 
 /// Nummer an einem Tabulator, Fortsetzungszeilen haengend eingezogen.
@@ -526,8 +519,7 @@
       }
     })
     if groesze == 18pt { v(kapitel-abstand-oben, weak: false) }
-    raster-block(vor: 0, luft: 6pt, sticky: true, koerper,
-      kuerzung: if groesze == 18pt { kapitel-kuerzung } else { 0pt })
+    raster-block(vor: 0, luft: 6pt, sticky: true, koerper)
   }
 
   show heading.where(level: 2).or(heading.where(level: 3)).or(heading.where(level: 4)): it => {
@@ -535,7 +527,7 @@
     let groesze = heading-size.at(str(stufe), default: 10pt)
     // Eine Rasterzeile Vorlauf, der Rest wird auf volle Zeilen aufgerundet;
     // `sticky` haelt die Ueberschrift beim folgenden Text.
-    raster-block(vor: 1, luft: 6pt, kuerzung: abschnitt-kuerzung, sticky: true,
+    raster-block(vor: 1, luft: 6pt, sticky: true,
       text(font: display-font, size: groesze, weight: "bold", {
         if it.numbering != none {
           nummeriert(

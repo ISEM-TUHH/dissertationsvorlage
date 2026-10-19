@@ -341,11 +341,11 @@ Der Innenteil ist als Buch gesetzt, nicht als Bericht:
 | Absätze | 1 em Einzug, kein Abstand | klassischer deutscher Buchsatz; nach Überschriften und Abbildungen entfällt der Einzug |
 
 **Registerhaltigkeit.** Der Fließtext steht auf einem Raster von 12,9 pt, auch
-Abbildungen, Formeln und Kästen belegen volle Rasterzeilen. Nur die
-Überschriften halten die Abstände der Word-Referenz: Kapitelüberschriften
-stehen auf Grundlinie 122,5 pt mit 27,5 pt bis zum Text, unter Abschnitts-
-überschriften folgen 19,5 pt. Wo eine Überschrift steht, verschiebt sich der
-Text darunter deshalb um einige Punkt gegen das Raster — wie in Word.
+Abbildungen, Formeln, Kästen und Überschriften belegen volle Rasterzeilen.
+Die Kapitelüberschrift steht fünf Rasterzeilen unter dem Kopfsteg, vor einer
+Abschnittsüberschrift bleibt eine Rasterzeile frei. Gegenüber der
+Word-Referenz liegen die Überschriften damit einige Punkt anders; dafür
+stehen Vorder- und Rückseite eines Blattes deckungsgleich.
 
 Wer eigene Bausteine baut, setzt sie in `raster-block(...)`; der rundet die
 Höhe auf volle Zeilen auf, damit der Text darunter wieder im Raster steht:
