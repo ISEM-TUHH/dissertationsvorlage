@@ -146,6 +146,19 @@
 // schon der Umbruch den neuen Absatz anzeigt.
 #let absatz-einzug = 1em
 
+// Einleitungssatz einer Liste, fest an die Liste gebunden: `#listensatz[Satz:]`
+// statt `#vor-liste` plus Satz. Davor die Leerzeile wie bei `vor-liste`;
+// der Satz bleibt mit der folgenden Liste auf einer Seite (sticky), sodass
+// er nie allein als letzte Zeile unten auf der Seite steht. Er traegt den
+// Erstzeileneinzug eines Folgeabsatzes; nach einer Ueberschrift
+// `einzug: false` setzen.
+#let listensatz(einzug: true, inhalt) = block(
+  sticky: true,
+  above: raster,
+  below: raster-phase,
+  par(first-line-indent: (amount: if einzug { absatz-einzug } else { 0pt }, all: true), inhalt),
+)
+
 // Bildunterschriften stehen einen Grad kleiner als der Flieszttext.
 #let beschriftung-groesze = 9pt
 
@@ -889,7 +902,8 @@
   // Eine Liste haengt an ihrem Einleitungssatz: davor kein Abstand, danach
   // eine Leerzeile. Die Leerzeile vor dem Einleitungssatz setzt
   // `vor-liste` (bei `raster`), denn der Satz selbst ist ein gewoehnlicher
-  // Absatz. raster-phase haelt alles auf dem Grundlinienraster.
+  // Absatz. `listensatz` setzt dieselbe Leerzeile und bindet den Satz
+  // zusaetzlich an die Liste. raster-phase haelt alles auf dem Grundlinienraster.
   show list: set block(above: raster-phase, below: raster + raster-phase)
   show enum: set block(above: raster-phase, below: raster + raster-phase)
 
