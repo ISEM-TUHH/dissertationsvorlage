@@ -56,7 +56,7 @@ bleibt schwarz:
 - Ein zweiter Punkt.
 - Ein dritter.
 
-Dasselbe gilt für nummerierte Aufzählungen:
+#listensatz[Dasselbe gilt für nummerierte Aufzählungen. Mit `#listensatz` bleibt der einleitende Satz bei der Liste und rutscht nie allein ans Seitenende:]
 
 + Der erste Schritt.
 + Der zweite Schritt.
