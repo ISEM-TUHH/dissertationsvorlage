@@ -39,7 +39,13 @@ template/         ← die Vorlage: Satz, Umschlag, Prüfskripte.
                    Hier änderst du nichts - dieser Ordner wird aktualisiert.
 ```
 
-**Loslegen:** Fork anlegen, klonen, und das Beispiel einmal als deinen
+**Loslegen:** Oben auf GitHub **„Use this template“ → „Create a new
+repository“** wählen und dort unbedingt **Private** einstellen. Deine
+Dissertation gehört nicht ins Netz, bevor sie erscheint. Einen Fork legst du
+bitte nicht an: Ein Fork dieses öffentlichen Repositoriums wäre selbst
+öffentlich und ließe sich nicht auf privat umstellen.
+
+Dann dein neues Repositorium klonen und das Beispiel einmal als deinen
 Arbeitsordner kopieren:
 
 ```powershell
@@ -50,21 +56,23 @@ Ab jetzt baut alles automatisch aus `inhalt/`; solange es den Ordner nicht
 gibt, wird das Beispiel gebaut.
 
 **So bleibst du während der Schreibzeit aktuell:** Die Vorlage ändert nur
-`template/` und `inhalt-vorlage/` — niemals `inhalt/`. Ein Update kann
-deshalb nie mit deinen Kapiteln kollidieren:
+`template/`, `inhalt-vorlage/` und die Doku, niemals `inhalt/`. Ein Befehl
+holt die neueste Version:
 
 ```powershell
-git remote add vorlage https://github.com/ISEM-TUHH/dissertationsvorlage.git   # einmalig
-git fetch vorlage
-git merge vorlage/main
+.\template\aktualisieren.ps1                 # macOS/Linux: ./template/aktualisieren.sh
 ```
 
-Beim nächsten `.\template\bauen.ps1` ist deine Arbeit im neuen Satz, und in
-`inhalt-vorlage/` liegt das frische Beispiel zum Nachschlagen daneben.
+Das Skript ersetzt die Vorlagenteile, lässt deine Kapitel in Ruhe und legt
+einen Commit an, den `git revert HEAD` wieder zurücknimmt. Es bricht ab,
+wenn du selbst in `template/` etwas geändert hast. Mehr dazu in
+[docs/ANLEITUNG.md](docs/ANLEITUNG.md#31-eigenes-repositorium-und-vorlagen-updates).
 
 ---
 
 ## In fünf Minuten zum ersten PDF
+
+Nur ausprobieren, ohne eigenes Repositorium:
 
 ```powershell
 git clone https://github.com/ISEM-TUHH/dissertationsvorlage.git
