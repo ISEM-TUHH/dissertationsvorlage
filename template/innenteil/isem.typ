@@ -241,6 +241,14 @@
   numbering(muster, kap.first(), n)
 }
 
+// Nummernmuster fuer Abbildungen, Tabellen und Gleichungen. Typst bildet
+// damit auch die Nummer im Verweis - aber an der Stelle des Verweises, so
+// dass ein Verweis aus dem Anhang auf Abbildung 2.1 "A.1" zeigte. Die
+// Regel fuer `ref` erkennt Ziele mit diesen Mustern und bildet die Nummer
+// am Ort des Ziels neu.
+#let figur-nummer = n => context kapitelweise(n)
+#let gleichungs-nummer = n => context kapitelweise(n, klammern: true)
+
 // ═══ Mikrotypografie ═══════════════════════════════════════════════════════
 //
 // Im deutschen Satz steht zwischen den Gliedern einer Abkuerzung, zwischen
@@ -944,7 +952,7 @@
   }
 
   // ── Abbildungen und Tabellen ────────────────────────────────────────────
-  set figure(numbering: n => context kapitelweise(n))
+  set figure(numbering: figur-nummer)
   // Abbildung samt Beschriftung belegt volle Rasterzeilen, damit der Text
   // darunter wieder auf dem Raster steht.
   set figure(gap: raster - raster-phase)
@@ -985,13 +993,30 @@
   // Petrol, im Druck schwarz (link-color) - nie fett: ein fetter Verweis
   // zieht das Auge aus dem Satz und macht die Seite fleckig. Verweise auf
   // Kapitel und Abschnitte bleiben schwarz.
+  //
+  // Die kapitelweise Nummer gilt am Ort des Ziels: Ein Verweis aus dem
+  // Anhang auf eine Abbildung in Kapitel 2 lautet "2.1", einer aus Kapitel 2
+  // in den Anhang "A.1" (siehe `figur-nummer`).
   show ref: it => {
     let el = it.element
-    if el != none and el.func() == figure {
-      text(fill: link-color, it)
-    } else {
-      it
-    }
+    if el == none { return it }
+    let ist-figur = el.func() == figure
+    let kapitelweise-gezaehlt = it.form == "normal" and (
+      (ist-figur and el.numbering == figur-nummer)
+        or (el.func() == math.equation and el.numbering == gleichungs-nummer)
+    )
+    let verweis = if kapitelweise-gezaehlt {
+      context {
+        let ort = el.location()
+        let zaehler = if ist-figur { counter(figure.where(kind: el.kind)) } else { counter(math.equation) }
+        let nummer = kapitelweise(zaehler.at(ort).first(), ort: ort, klammern: not ist-figur)
+        let zusatz = if it.supplement == auto { el.supplement }
+          else if type(it.supplement) == function { (it.supplement)(el) }
+          else { it.supplement }
+        link(ort, if zusatz in (none, []) { nummer } else { [#zusatz~#nummer] })
+      }
+    } else { it }
+    if ist-figur { text(fill: link-color, verweis) } else { verweis }
   }
 
   // ── Fusznoten ───────────────────────────────────────────────────────────
@@ -1516,8 +1541,7 @@
   )))
 }
 
-/// Nummerierte Gleichung, kapitelweise gezaehlt.
-#let gleichungs-nummer = n => context kapitelweise(n, klammern: true)
+/// Nummerierte Gleichung, kapitelweise gezaehlt (`gleichungs-nummer`).
 #let numbered-equation(body, alt: none) = math.equation(
   block: true,
   numbering: gleichungs-nummer,

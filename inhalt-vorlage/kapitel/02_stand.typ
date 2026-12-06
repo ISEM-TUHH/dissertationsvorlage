@@ -8,7 +8,8 @@
 Platzhaltertext mit einem Verweis auf @abb-beispiel. Verweise sind dynamisch:
 Wird die Abbildung verschoben oder kommt eine dazu, ändert sich die Nummer
 im Text von selbst mit. Dasselbe gilt für Verweise auf @kap-einleitung,
-@tab-beispiel und @gl-beispiel.
+@tab-beispiel und @gl-beispiel – auch in den Anhang: @tab-anhang-beispiel
+und @gl-anhang-beispiel.
 
 #lorem(55)
 
