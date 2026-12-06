@@ -661,6 +661,11 @@ Nummer beim Verschieben aktuell. `abbildung(name)` sucht die Datei in
 Höhe, damit es nicht über den Satzspiegel läuft. Abgesetzte Formeln ohne
 `numbered-equation` bleiben ohne Nummer.
 
+Im **Anhang** zählen Abbildungen, Tabellen und Formeln je Anhangteil und
+tragen dessen Buchstaben: die erste Tabelle in Anhang A ist „Tabelle A.1“,
+die erste Formel in Anhang B „(B.1)“. Das gilt auch in den Verzeichnissen.
+Eine eigene `set figure(numbering: …)`-Regel ist dafür nicht nötig.
+
 **Malzeichen.** Typst setzt nebeneinanderstehende Größen in einer Formel eng
 (`$m c^2$` ergibt „mc²“) — das Leerzeichen im Quelltext trennt nur die
 Buchstaben. Ein Produkt bekommt einen Malpunkt (`$m dot c^2$`, „m · c²“) oder
@@ -749,6 +754,14 @@ volle Beleg, ebenso ohne Seitenangabe nach einer Note mit Seitenangabe. Seitenbe
 setzt die Vorlage nach DIN 5008 mit Halbgeviertstrich und geschützten
 Zwischenräumen, im Text wie im Literaturverzeichnis („S. 12 – 14“,
 „45 – 67“).
+
+**Mehrere Belege in einer Note.** Stehen mehrere Belege nebeneinander
+(`@bursac2023 @mustermann2024`), fasst der Zitierstil sie in einer Fußnote
+zusammen, getrennt durch Semikolon. Bleibt die Note bei zwei Zeilen oder
+weniger, läuft sie durch. Wird sie länger, beginnt jeder weitere Beleg auf
+einer neuen Zeile, damit die Quellen auseinanderzuhalten sind. Ein Semikolon
+innerhalb eines Belegs, etwa in der Seitenangabe `[S. 101; 233]`, bricht
+nicht um.
 
 ### 6.2 Fallstricke bei der Literatur
 

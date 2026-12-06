@@ -228,6 +228,19 @@
 // (12 pt), aber nummeriert - so zeigt es die Referenz.
 #let anhang-modus = state("isem-anhang", false)
 
+// Kapitelweise Nummer einer Abbildung, Tabelle oder Gleichung: "2.3" im
+// Hauptteil, "A.3" im Anhang. Das Muster der Ueberschriften taugt dafuer
+// nicht - es gilt fuer alle Ebenen und wuerde den Zaehler im Anhang wieder
+// als Ziffer setzen. `ort` nimmt die Stelle eines Eintrags (Verzeichnisse),
+// ohne ihn gilt die aktuelle Stelle; der Aufruf braucht dann `context`.
+#let kapitelweise(n, ort: none, klammern: false) = {
+  let im-anhang = if ort == none { anhang-modus.get() } else { anhang-modus.at(ort) }
+  let kap = if ort == none { counter(heading).get() } else { counter(heading).at(ort) }
+  let muster = if im-anhang { "A.1" } else { "1.1" }
+  if klammern { muster = "(" + muster + ")" }
+  numbering(muster, kap.first(), n)
+}
+
 // ═══ Mikrotypografie ═══════════════════════════════════════════════════════
 //
 // Im deutschen Satz steht zwischen den Gliedern einer Abkuerzung, zwischen
@@ -931,11 +944,7 @@
   }
 
   // ── Abbildungen und Tabellen ────────────────────────────────────────────
-  set figure(numbering: n => context numbering(
-    "1.1",
-    counter(heading).get().first(),
-    n,
-  ))
+  set figure(numbering: n => context kapitelweise(n))
   // Abbildung samt Beschriftung belegt volle Rasterzeilen, damit der Text
   // darunter wieder auf dem Raster steht.
   set figure(gap: raster - raster-phase)
@@ -1012,18 +1021,50 @@
   // Absatz stehen - eine set-Regel erreicht den Eintrag nicht.
   // In absoluter Groesze, weil `context` den Grad des Flieszttextes sieht.
   let noten-einzug = 1.2 * 9pt // 1,2 em der Notenschrift
+  //
+  // Mehrere Belege in einer Note: Wird die Note ohnehin laenger als zwei
+  // Zeilen, beginnt jeder weitere Beleg auf einer neuen Zeile, umbrochen
+  // nach dem Semikolon. Die Belege lassen sich so auf einen Blick
+  // auseinanderhalten; eine kurze Note bleibt dagegen geschlossen.
+  // Eine Belegfolge erkennt man an ihrer Note: Typst setzt sie als Folge
+  // von Verweisen ins Literaturverzeichnis ("direct-link"), getrennt durch
+  // das "; " des Zitierstils. Ein Semikolon innerhalb eines Belegs (etwa
+  // "S. 3; 5") bleibt stehen: Dort steht zwischen Semikolon und Leerzeichen
+  // ein Abstand der Breite null, so dass die aeuszere Regel nicht greift.
+  let belege-der-note(note) = {
+    let b = note.body
+    if not b.has("children") { return () }
+    b.children.filter(c => repr(c.func()) == "direct-link")
+  }
+  let noten-absatz(einzug, inhalt) = par(
+    justify: false,
+    leading: leading-em,
+    spacing: 0pt,
+    first-line-indent: 0pt,
+    hanging-indent: noten-einzug,
+    [#h(einzug)#inhalt],
+  )
   show footnote.entry: it => context {
     set text(size: 9pt)
     let ziffer = numbering(it.note.numbering, ..counter(footnote).at(it.note.location()))
     let breite = measure(text(size: 9pt, super(ziffer))).width
-    par(
-      justify: false,
-      leading: leading-em,
-      spacing: 0pt,
-      first-line-indent: 0pt,
-      hanging-indent: noten-einzug,
-      [#h(calc.max(0pt, noten-einzug - breite))#it],
-    )
+    let einzug = calc.max(0pt, noten-einzug - breite)
+    let belege = belege-der-note(it.note)
+    if belege.len() < 2 { return noten-absatz(einzug, it) }
+    layout(groesze => {
+      let hoehe(x) = measure(block(width: groesze.width, x)).height
+      let zwei-zeilen = hoehe(noten-absatz(0pt, [x \ x]))
+      if hoehe(noten-absatz(einzug, it)) <= zwei-zeilen + 0.1pt {
+        return noten-absatz(einzug, it)
+      }
+      let verweis = belege.first().func()
+      show "; ": [;#linebreak()]
+      show verweis: v => {
+        show "; ": [;#h(0pt) ]
+        v
+      }
+      noten-absatz(einzug, it)
+    })
   }
 
   // ── Ebd. ────────────────────────────────────────────────────────────────
@@ -1254,10 +1295,9 @@
     ] else {
       for e in eintraege {
         let ort = e.location()
-        let nummer = numbering(
-          "1.1",
-          counter(heading).at(ort).first(),
+        let nummer = kapitelweise(
           counter(figure.where(kind: art)).at(ort).first(),
+          ort: ort,
         )
         block(above: raster-phase, below: 0pt, width: 100%, {
           set par(justify: false, hanging-indent: 21mm, leading: leading-em,
@@ -1477,11 +1517,7 @@
 }
 
 /// Nummerierte Gleichung, kapitelweise gezaehlt.
-#let gleichungs-nummer = n => context numbering(
-  "(1.1)",
-  counter(heading).get().first(),
-  n,
-)
+#let gleichungs-nummer = n => context kapitelweise(n, klammern: true)
 #let numbered-equation(body, alt: none) = math.equation(
   block: true,
   numbering: gleichungs-nummer,
