@@ -457,7 +457,7 @@ fließt:
 | 6.5, 7.2 | `z.B.`, `S. 12`, `Prof. Dr. Neumann`, `St. Pauli` | Abkürzungen zusammengehalten (siehe 5.2) |
 | 6.4 | `an der Wand ...` | geschütztes Leerzeichen vor „…“ |
 | 8.2 | `Text - Einschub - Text`, `Text — Einschub` | Halbgeviertstrich „–“, davor geschützt |
-| 9.3 bis 9.5 | `10 - 20`, `Hamburg -- Hannover` | Bis- und Streckenstrich „–“ |
+| 9.3 bis 9.5 | `10 - 20`, `S. 12--14`, `Hamburg -- Hannover` | Bis- und Streckenstrich „–“; zwischen Zahlen beidseitig geschützt („S. 12 – 14“) |
 | 9.1 | `§ 6`, `§§ 13 -- 23` | Paragrafzeichen an der Zahl |
 | 10.1 bis 10.6, 10.9 | `3 + 6 = 9`, `Maßstab 1 : 100`, `< 10` | Rechenzeichen beidseitig geschützt |
 | 10.7 | `15%` oder `15 %` | „15 %“ mit schmalem Zwischenraum |
@@ -519,7 +519,7 @@ auf der Folgeseite wiederholt wird, wenn du ihn mit `table.header(...)`
 auszeichnest (14.2).
 
 **Bewusste Abweichungen.** Die Norm ist für Briefe und Berichte aus der
-Textverarbeitung geschrieben, nicht für den Buchsatz. An drei Stellen folgt
+Textverarbeitung geschrieben, nicht für den Buchsatz. An zwei Stellen folgt
 die Vorlage deshalb dem Buchsatz:
 
 - Zwischen Zahl und Einheit, in mehrgliedrigen Abkürzungen und in
@@ -530,18 +530,13 @@ die Vorlage deshalb dem Buchsatz:
   und in der Grundschrift (siehe 5.5, „Tabellen“). Die Norm sieht
   senkrechte Linien im Tabellenkopf, zentrierte Spaltenköpfe und für
   Zahlentabellen eine serifenlose Schrift vor.
-- Seitenbereiche in Belegen setzt der Zitierstil ohne Zwischenraum
-  („S. 12–14“), wie in wissenschaftlichen Belegen üblich. Im Fließtext gilt
-  die Norm: `10 -- 20` wird „10 – 20“.
 
 **Grenzen.** Einen Absatz, der über die Seite läuft, verlangt die Norm mit
 mindestens drei Zeilen unten und zwei oben (17.3). Typst verhindert nur die
 einzelne Zeile; `umbruch_pruefen.py` meldet Hurenkinder und Schusterjungen.
 Dezimalzahlen in einer Tabellenspalte richtet die Vorlage nicht am Komma
 aus (11.6): Gib allen Werten einer Spalte gleich viele Nachkommastellen,
-dann stehen die Kommas rechtsbündig untereinander. Folgt ein Bis-Strich auf
-eine Abkürzung mit Zahl („S. 2 - 4“), kann hinter dem Strich umbrochen
-werden; wer das verhindern will, schreibt `S. 2~--~4`. „mN“ ist immer
+dann stehen die Kommas rechtsbündig untereinander. „mN“ ist immer
 Millinewton; für Meter mal Newton schreibst du `N m` (DIN 1301-1, 9.4).
 
 **Automatische Prüfung.** Was sich nicht sicher automatisch richten lässt,
@@ -732,7 +727,18 @@ Der bequeme Weg ist ein Add-on, das die `.bib`-Datei automatisch aktuell hält:
 
    ```typst
    Das zeigt sich in mehreren Arbeiten @bursac2023 @mustermann2024.
+   Die Seite steht in eckigen Klammern @bursac2023[S. 12--14].
    ```
+
+**Ebd. und Seitenbereiche.** Jeder Beleg wird zur Fußnote. Folgt
+ein Beleg unmittelbar auf denselben, steht in der Note nur „Ebd.“ (in einer
+englischen Arbeit „Ibid.“), bei einer anderen Seite „Ebd., S. 14“. Das gilt
+nur, wenn die vorige Note genau diesen einen Beleg enthält: Nach einer
+eigenen Anmerkung oder nach einer Note mit mehreren Belegen steht wieder der
+volle Beleg, ebenso ohne Seitenangabe nach einer Note mit Seitenangabe. Seitenbereiche
+setzt die Vorlage nach DIN 5008 mit Halbgeviertstrich und geschützten
+Zwischenräumen, im Text wie im Literaturverzeichnis („S. 12 – 14“,
+„45 – 67“).
 
 ### 6.2 Fallstricke bei der Literatur
 

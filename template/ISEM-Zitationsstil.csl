@@ -13,7 +13,7 @@
     <category citation-format="note"/>
     <category field="engineering"/>
     <category field="generic-base"/>
-    <updated>2025-01-10T10:08:30+00:00</updated>
+    <updated>2026-12-06T12:00:00+00:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <locale xml:lang="en">
@@ -386,7 +386,7 @@
           <if variable="archive container-title DOI publisher URL" match="none">
             <group delimiter=", ">
               <names variable="author">
-                <name and="symbol" delimiter=", " initialize-with=". "/>
+                <name and="symbol" delimiter=", " initialize-with=". " delimiter-precedes-last="never"/>
                 <substitute>
                   <text macro="title-intext"/>
                 </substitute>
@@ -396,7 +396,7 @@
           </if>
           <else>
             <names variable="author" delimiter=", ">
-              <name form="short" and="symbol" delimiter=", " initialize-with=". "/>
+              <name form="short" and="symbol" delimiter=", " initialize-with=". " delimiter-precedes-last="never"/>
               <substitute>
                 <text macro="title-intext"/>
               </substitute>
@@ -406,7 +406,7 @@
       </else-if>
       <else>
         <names variable="composer" delimiter=", ">
-          <name form="short" and="symbol" delimiter=", " initialize-with=". "/>
+          <name form="short" and="symbol" delimiter=", " initialize-with=". " delimiter-precedes-last="never"/>
           <substitute>
             <names variable="author"/>
             <names variable="illustrator"/>
@@ -760,7 +760,7 @@
               </group>
               <names variable="reviewed-author">
                 <label form="verb-short" suffix=" "/>
-                <name and="symbol" initialize-with=". " delimiter=", "/>
+                <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
               </names>
             </group>
             <choose>
@@ -803,7 +803,7 @@
                   <group delimiter=" ">
                     <text term="author" form="verb"/>
                     <names variable="interviewer">
-                      <name and="symbol" initialize-with=". " delimiter=", "/>
+                      <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                     </names>
                   </group>
                 </group>
@@ -813,7 +813,7 @@
               <group delimiter="; ">
                 <names variable="interviewer">
                   <label form="verb" suffix=" " text-case="capitalize-first"/>
-                  <name and="symbol" initialize-with=". " delimiter=", "/>
+                  <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                 </names>
                 <text variable="medium" text-case="capitalize-first"/>
               </group>
@@ -855,7 +855,7 @@
                   </choose>
                   <names variable="recipient" delimiter=", ">
                     <label form="verb" suffix=" "/>
-                    <name and="symbol" delimiter=", "/>
+                    <name and="symbol" delimiter=", " delimiter-precedes-last="never"/>
                   </names>
                 </group>
                 <choose>
@@ -883,18 +883,18 @@
                     <if variable="genre">
                       <text variable="genre" text-case="capitalize-first"/>
                       <names variable="author" prefix="recorded by ">
-                        <name and="symbol" initialize-with=". " delimiter=", "/>
+                        <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                       </names>
                     </if>
                     <else-if variable="medium">
                       <text variable="medium" text-case="capitalize-first"/>
                       <names variable="author" prefix="recorded by ">
-                        <name and="symbol" initialize-with=". " delimiter=", "/>
+                        <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                       </names>
                     </else-if>
                     <else>
                       <names variable="author" prefix="Recorded by ">
-                        <name and="symbol" initialize-with=". " delimiter=", "/>
+                        <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                       </names>
                     </else>
                   </choose>
@@ -906,12 +906,12 @@
                     <if variable="medium">
                       <text variable="medium" text-case="capitalize-first"/>
                       <names variable="author" prefix="recorded by ">
-                        <name and="symbol" initialize-with=". " delimiter=", "/>
+                        <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                       </names>
                     </if>
                     <else>
                       <names variable="author" prefix="Recorded by ">
-                        <name and="symbol" initialize-with=". " delimiter=", "/>
+                        <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                       </names>
                     </else>
                   </choose>
@@ -965,7 +965,7 @@
         <else-if variable="interviewer" type="interview" match="any">
           <names variable="interviewer">
             <label form="verb" suffix=" " text-case="capitalize-first"/>
-            <name and="symbol" initialize-with=". " delimiter=", "/>
+            <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
             <substitute>
               <text macro="format-intext"/>
             </substitute>
@@ -985,7 +985,7 @@
                 </choose>
                 <names variable="recipient" delimiter=", ">
                   <label form="verb" suffix=" "/>
-                  <name and="symbol" delimiter=", "/>
+                  <name and="symbol" delimiter=", " delimiter-precedes-last="never"/>
                 </names>
               </group>
             </if>
@@ -1044,13 +1044,13 @@
       <choose>
         <if variable="title">
           <names variable="interviewer" delimiter="; ">
-            <name and="symbol" initialize-with=". " delimiter=", "/>
+            <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
             <label form="short" prefix=", " text-case="title"/>
           </names>
         </if>
       </choose>
       <names variable="translator" delimiter="; ">
-        <name and="symbol" initialize-with=". " delimiter=", "/>
+        <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
         <label form="short" prefix=", " text-case="title"/>
       </names>
     </group>
@@ -1060,7 +1060,7 @@
       <choose>
         <if variable="title">
           <names variable="interviewer">
-            <name and="symbol" initialize-with=". " delimiter=", "/>
+            <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
             <label form="short" prefix=", " text-case="title"/>
           </names>
         </if>
@@ -1072,10 +1072,10 @@
               <group delimiter="; ">
                 <names variable="container-author">
                   <label form="verb-short" suffix=" " text-case="title"/>
-                  <name and="symbol" initialize-with=". " delimiter=", "/>
+                  <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                 </names>
                 <names variable="editor translator" delimiter="; ">
-                  <name and="symbol" initialize-with=". " delimiter=", "/>
+                  <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
                   <label form="short" prefix=", " text-case="title"/>
                 </names>
               </group>
@@ -1086,10 +1086,10 @@
           <group delimiter="; ">
             <names variable="container-author">
               <label form="verb-short" suffix=" " text-case="title"/>
-              <name and="symbol" initialize-with=". " delimiter=", "/>
+              <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
             </names>
             <names variable="editor translator" delimiter="; ">
-              <name and="symbol" initialize-with=". " delimiter=", "/>
+              <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
               <label form="short" prefix=", " text-case="title"/>
             </names>
           </group>
@@ -1369,7 +1369,7 @@
           <text term="in" text-case="capitalize-first"/>
           <group delimiter=", ">
             <names variable="editor translator" delimiter=", &amp; ">
-              <name and="symbol" initialize-with=". " delimiter=", "/>
+              <name and="symbol" initialize-with=". " delimiter=", " delimiter-precedes-last="never"/>
               <label form="short" text-case="title" prefix=" (" suffix=")"/>
               <substitute>
                 <names variable="editorial-director"/>
@@ -1539,7 +1539,7 @@
               <choose>
                 <if variable="number container-title" match="none">
                   <names variable="author" prefix="(testimony of " suffix=")">
-                    <name and="symbol" delimiter=", "/>
+                    <name and="symbol" delimiter=", " delimiter-precedes-last="never"/>
                   </names>
                 </if>
                 <else>
