@@ -111,7 +111,10 @@
 ) = {
   set page(header: none, footer: none, numbering: none)
   set text(size: 9pt)
-  set par(justify: true, leading: 0.20em, first-line-indent: 0pt)
+  // Flattersatz: die Seite besteht aus kurzen Angaben, Nummern und
+  // Verweisen. Im Blocksatz rissen lange Woerter wie "alterungsbestaendig"
+  // oder ein DOI Loecher in die schmalen Zeilen.
+  set par(justify: false, leading: 0.20em, first-line-indent: 0pt)
 
   v(8mm)
 
@@ -120,9 +123,11 @@
     if reihe != "" [ #sym.dash.en #reihe]
     v(2mm)
     // Zweispaltig, wie in Verlagsreihen üblich - bei einer ungeraden Zahl
-    // bleibt die letzte Spalte frei.
+    // bleibt die letzte Spalte frei. Ein einzelner Herausgeber bekommt die
+    // volle Breite wie der Verfasser darunter; in einer halben Spalte
+    // braeche der Name der Einrichtung ohne Not um.
     grid(
-      columns: (1fr, 1fr),
+      columns: if herausgeber.len() > 1 { (1fr, 1fr) } else { (1fr,) },
       column-gutter: 6mm,
       row-gutter: 5mm,
       ..herausgeber.map(h => person(

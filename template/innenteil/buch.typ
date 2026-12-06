@@ -127,12 +127,20 @@
     #front-heading(t.abstract)
     #include inhaltspfad("/titelei/abstract.typ")
   ]
-  if diss.mit_motto [
-    #include inhaltspfad("/titelei/motto.typ")
-  ]
-  if diss.mit_widmung [
-    #include inhaltspfad("/titelei/widmung.typ")
-  ]
+  // Motto und Widmung stehen jeweils allein auf einer rechten Seite, ohne
+  // Kolumnentitel und ohne Seitenzahl - gezaehlt werden die Seiten
+  // trotzdem. Aeltere Fassungen von titelei/motto.typ und widmung.typ
+  // bringen eigene Seitenwechsel mit; sie werden hier unterdrueckt, sonst
+  // entstuende hinter dem Motto eine leere Seite.
+  let freistehend(datei) = {
+    neue-seite()
+    page(header: none, footer: none, {
+      show pagebreak: none
+      include datei
+    })
+  }
+  if diss.mit_motto { freistehend(inhaltspfad("/titelei/motto.typ")) }
+  if diss.mit_widmung { freistehend(inhaltspfad("/titelei/widmung.typ")) }
 
   // Das Inhaltsverzeichnis ist das einzige Verzeichnis vor dem Text.
   contents-page(titel: t.inhalt)

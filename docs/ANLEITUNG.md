@@ -381,10 +381,13 @@ Der Innenteil ist als Buch gesetzt, nicht als Bericht:
 
 **Registerhaltigkeit.** Der Fließtext steht auf einem Raster von 12,9 pt, auch
 Abbildungen, Formeln, Kästen und Überschriften belegen volle Rasterzeilen.
-Die Kapitelüberschrift steht fünf Rasterzeilen unter dem Kopfsteg, vor einer
-Abschnittsüberschrift bleibt eine Rasterzeile frei; die erste Grundlinie
-jeder Überschrift liegt auf dem Raster. Tabellenzeilen sind eine Rasterzeile
-hoch, die Beschriftung über einer Tabelle steht ebenfalls im Raster.
+Die Kapitelüberschrift steht fünf Rasterzeilen unter dem Kopfsteg. Vor einer
+Abschnittsüberschrift der Ebenen 2 und 3 bleiben zwei Rasterzeilen frei,
+danach eine; vor Ebene 4 und dem Zwischentitel bleibt eine frei, danach
+keine. Eine Überschrift gehört so sichtbar zum Text darunter. Die erste
+Grundlinie jeder Überschrift liegt auf dem Raster. Tabellenzeilen sind eine
+Rasterzeile hoch, zwischen Kopf und erster Datenzeile steht eine Zeile mehr;
+die Beschriftung über einer Tabelle steht ebenfalls im Raster.
 Literaturverzeichnis und die Listen danach laufen im Zeilenschritt des
 Fließtextes, ohne Abstand zwischen den Einträgen. Gegenüber der
 Word-Referenz liegen die Abstände damit einige Punkt anders; dafür stehen
@@ -415,14 +418,18 @@ so etwas mit Seitenzahl.
 
 ### 5.2 Mikrotypografie
 
-Zwei Dinge nimmt die Vorlage dem Schreiben ab:
+Zwei Dinge nimmt die Vorlage dem Schreiben ab; was sie darüber hinaus nach
+DIN 5008 richtet, steht in 5.3.
 
 **Schmale geschützte Leerzeichen.** „z.B." und „z. B." werden beide zu
 „z. B." mit einem schmalen geschützten Leerzeichen (U+202F). Dasselbe gilt
-für „u. a.", „d. h.", „i. d. R.", für „Abb. 3", „Kap. 2", „Nr. 5",
-„Prof. Dr.", für „§ 6", für Zahl und Einheit („15 %", „230 V", „12,5 kg")
-und für Datumsangaben („1. Januar 2026"). Die Teile fallen damit nie auf
-zwei Zeilen, und der Abstand ist schmaler als ein Wortzwischenraum.
+für „u. a.", „d. h.", „i. d. R.", für Abkürzungen vor einer Zahl („S. 12",
+„Abb. 3", „Kap. 2", „Nr. 5", „Bd. II", „Anh. A"), für „§ 6", für Zahl und
+Einheit („15 %", „230 V", „12,5 kg") und für Datumsangaben
+(„1. Januar 2026"). Die Teile fallen damit nie auf zwei Zeilen, und der
+Abstand ist schmaler als ein Wortzwischenraum. Vor einem Wort („vgl. Kapitel
+2", „Prof. Dr.", „ca. 15 %") steht dagegen ein voller geschützter
+Wortzwischenraum: zusammengehalten, aber nicht zusammengedrängt.
 
 **Kapitälchen für zitierte Personen.** Die Referenz setzt Autornamen im
 Fließtext in Versalien. Typografisch richtig sind Kapitälchen, und Cambria
@@ -432,7 +439,158 @@ bringt echte mit:
 #autor[Albers] beschreibt das Modell der SGE.
 ```
 
-### 5.3 Unterschied Druck- und Onlinefassung
+### 5.3 Schreibregeln nach DIN 5008 und DIN 1301
+
+DIN 5008 legt die Schreib- und Gestaltungsregeln für die Textverarbeitung
+fest, DIN 1301 die Einheiten und ihre Zeichen. Für eine Dissertation zählen
+aus DIN 5008 vor allem die Abschnitte über Zwischenräume, Striche,
+Rechenzeichen und Zahlen, aus DIN 1301 Teil 1 die Schreibweise der
+Einheiten. Die Vorlage folgt dabei dem Entwurf DIN 1301-1:2025-03, der dem
+aktuellen SI entspricht, und für Pegel und Verhältnisse dem Beiblatt 1. Was
+sich am Text sicher erkennen lässt, setzt die Vorlage beim Setzen selbst um
+(`template/innenteil/isem.typ`, Abschnitte „Zwischenräume nach DIN 5008“
+und „Einheiten nach DIN 1301“). Du schreibst so, wie es dir aus der Feder
+fließt:
+
+| DIN 5008 | du schreibst | die Vorlage setzt |
+|---|---|---|
+| 6.5, 7.2 | `z.B.`, `S. 12`, `Prof. Dr. Neumann`, `St. Pauli` | Abkürzungen zusammengehalten (siehe 5.2) |
+| 6.4 | `an der Wand ...` | geschütztes Leerzeichen vor „…“ |
+| 8.2 | `Text - Einschub - Text`, `Text — Einschub` | Halbgeviertstrich „–“, davor geschützt |
+| 9.3 bis 9.5 | `10 - 20`, `Hamburg -- Hannover` | Bis- und Streckenstrich „–“ |
+| 9.1 | `§ 6`, `§§ 13 -- 23` | Paragrafzeichen an der Zahl |
+| 10.1 bis 10.6, 10.9 | `3 + 6 = 9`, `Maßstab 1 : 100`, `< 10` | Rechenzeichen beidseitig geschützt |
+| 10.7 | `15%` oder `15 %` | „15 %“ mit schmalem Zwischenraum |
+| 11.2 | `12 300` | Dreiergruppen zusammengehalten |
+| 6.6, 12.2 | `12,5 kg`, `EUR 270` | Zahl und Einheit zusammengehalten (Einzelheiten unten) |
+| 7.2, 11.4.2 | `1. Mai 2019`, `im Mai 2019` | Tag, Monat und Jahr zusammengehalten |
+| 17.2 | – | Überschriften ohne Silbentrennung |
+
+Das gilt nur im Fließtext: Quelltext in `` `...` `` und Formeln in `$...$`
+bleiben, wie sie sind. Strich- und Prozentregel greifen nur in deutschem
+Text; im Englischen sind „15%“ und der Geviertstrich üblich.
+
+Eine Regel bleibt beim Schreiben: **Zahlen ab fünf Stellen gliederst du
+selbst** in Dreiergruppen („12 300“, nicht „12300“). Die Vorlage hält die
+Gruppen zusammen, kann aber nicht wissen, ob „21073“ eine Menge oder eine
+Postleitzahl ist. Vierstellige Zahlen bleiben ungegliedert.
+
+**Einheiten nach DIN 1301.** Steht hinter einer Zahl ein Einheitenzeichen,
+setzt die Vorlage es so, wie DIN 1301-1 es verlangt:
+
+| DIN 1301-1 | du schreibst | die Vorlage setzt |
+|---|---|---|
+| 9.2 | `12,5 kg`, `230 kV`, `4,7 µF`, `3 dB` | schmaler geschützter Zwischenraum zwischen Zahl und Einheit |
+| 9.2 | `90 °`, `45 ′`, `20 °C` | „90°“ und „45′“ ohne Zwischenraum, „20 °C“ mit |
+| 9.2 | `_bei 12 kg Last_` | die Einheit aufrecht, auch in kursivem Text |
+| 9.3, 9.5 | `12 N · m`, `50 km/h`, `3 W/m²` | die zusammengesetzte Einheit als Ganzes zusammengehalten |
+| 9.4 (Hausregel) | `12 Nm`, `5 kWh`, `2 VA`, `3 mAh`, `5 mPas` | „12 N m“, „5 kW h“, „2 V A“, „3 mA h“, „5 mPa s“ |
+
+Erkannt werden die Einheiten des SI mit ihren Vorsätzen von f bis T, die
+neben dem SI zugelassenen wie min, h, l, t, bar, eV und ha sowie die
+Zeichen aus Beiblatt 1 (Np, dB, phon, sone, bit). Zeichen, die ebenso gut
+ein Wort oder eine Abkürzung sein können, lässt die Vorlage aus: a (Jahr),
+d (Tag), b und u sowie C, F, S, T, H und B ohne Vorsatz – sonst würde aus
+„Teil 2 C“ eine Ladung. Hinter diesen Zeichen setzt du den schmalen
+Zwischenraum selbst: `5#schmalraum;d`.
+
+**Produkte von Einheiten.** DIN 1301-1 erlaubt für ein Produkt den
+Malpunkt („N·m“), den Zwischenraum („N m“) und auch die enge Schreibung
+(„Nm“, „kWh“; 9.4). Die Vorlage weicht hier bewusst ab und trennt jedes
+Produkt: Aus `12 Nm` wird „12 N m“, aus `5 kWh` „5 kW h“, jeweils mit
+schmalem Zwischenraum; `12 N·m` bleibt stehen. Eng geschrieben erkennt sie
+Produkte aus zwei Einheiten, deren erste nach einer Person benannt ist
+(N, W, V, A, J, Pa, Ω …) und deren zweite m, s oder h ist, dazu „VA“ und
+„kgm²“. Längere Ketten wie „Nms“ sind mehrdeutig (N·ms oder N·m·s?) und
+bleiben stehen, ebenso „Nm³“, das meist den Normkubikmeter meint. Dort
+schreibst du das Produkt selbst getrennt: `N m s`.
+
+**Eingabe.** Die Hochzahlen ² und ³ tippst du mit AltGr+2 und AltGr+3, das µ
+mit AltGr+M. Für einen negativen Exponenten ist der Schrägstrich meist
+einfacher: `km/h` statt „km · h⁻¹“. In Formeln greift keine dieser Regeln;
+dort stehen Einheiten als Text in Anführungszeichen, dann aufrecht, und mit
+einem schmalen Zwischenraum hinter der Zahl: `$F = 12 thin "kN"$`.
+
+**Was die Vorlage ohnehin erfüllt.** Fußnoten mit hochgestellten arabischen
+Ziffern, kleiner gesetzt und durch einen Strich vom Text getrennt (17.7);
+die Seitenzahl außen im Kopf (18.5); Abschnittsnummern und Titel im
+Inhaltsverzeichnis an je einer Fluchtlinie (17.6); ein Tabellenkopf, der
+auf der Folgeseite wiederholt wird, wenn du ihn mit `table.header(...)`
+auszeichnest (14.2).
+
+**Bewusste Abweichungen.** Die Norm ist für Briefe und Berichte aus der
+Textverarbeitung geschrieben, nicht für den Buchsatz. An drei Stellen folgt
+die Vorlage deshalb dem Buchsatz:
+
+- Zwischen Zahl und Einheit, in mehrgliedrigen Abkürzungen und in
+  gegliederten Zahlen steht ein *schmales* geschütztes Leerzeichen statt
+  eines vollen. Es hält genauso zusammen, ist aber so breit, wie es im
+  Buchsatz üblich ist.
+- Tabellen stehen ohne senkrechte Linien, mit linksbündigen Spaltenköpfen
+  und in der Grundschrift (siehe 5.5, „Tabellen“). Die Norm sieht
+  senkrechte Linien im Tabellenkopf, zentrierte Spaltenköpfe und für
+  Zahlentabellen eine serifenlose Schrift vor.
+- Seitenbereiche in Belegen setzt der Zitierstil ohne Zwischenraum
+  („S. 12–14“), wie in wissenschaftlichen Belegen üblich. Im Fließtext gilt
+  die Norm: `10 -- 20` wird „10 – 20“.
+
+**Grenzen.** Einen Absatz, der über die Seite läuft, verlangt die Norm mit
+mindestens drei Zeilen unten und zwei oben (17.3). Typst verhindert nur die
+einzelne Zeile; `umbruch_pruefen.py` meldet Hurenkinder und Schusterjungen.
+Dezimalzahlen in einer Tabellenspalte richtet die Vorlage nicht am Komma
+aus (11.6): Gib allen Werten einer Spalte gleich viele Nachkommastellen,
+dann stehen die Kommas rechtsbündig untereinander. Folgt ein Bis-Strich auf
+eine Abkürzung mit Zahl („S. 2 - 4“), kann hinter dem Strich umbrochen
+werden; wer das verhindern will, schreibt `S. 2~--~4`. „mN“ ist immer
+Millinewton; für Meter mal Newton schreibst du `N m` (DIN 1301-1, 9.4).
+
+**Automatische Prüfung.** Was sich nicht sicher automatisch richten lässt,
+meldet `template/innenteil/tools/din_pruefen.py`. Es liest die
+Quelltexte in `inhalt/` (Fließtext, Beschriftungen und Fußnoten; Code,
+Formeln, Labels und URLs nicht) und läuft bei jedem Bau mit:
+
+| DIN 5008 | Meldung |
+|---|---|
+| 6.5 | Abkürzung für mehrere Wörter am Satzanfang („Z. B. …“), doppelter Punkt am Satzende („usw..“) |
+| 8.1, 8.6 | Leerzeichen vor einem Satzzeichen oder innen an einer Klammer |
+| 8.2 | Geviertstrich ohne Zwischenraum („Wort—Wort“) |
+| 8.3 | englische Anführungszeichen “…” im deutschen Text |
+| 9.4 | Bindestrich als Bis-Strich („10-20“) |
+| 9.7 | Raute als Nummernzeichen („\#5“ statt „Nr. 5“) |
+| 10.3 | Sternchen als Malzeichen, Malzeichen ohne Zwischenraum („3x4“) |
+| 10.9 | Verhältnis ohne Zwischenraum („1:100“) |
+| 11.1 | Dezimalpunkt vor einer Einheit („2.5 mm“) |
+| 11.2 | ungegliederte Zahl ab fünf Stellen |
+| 11.4 | zweistellige Jahreszahl im Datum; „2020-12-04“ und „04.12.2020“ gemischt |
+| 11.5 | Uhrzeit mit Punkt oder einstelliger Stunde („9.30 Uhr“ statt „09:30 Uhr“) |
+| 12.2 | Einheit ohne Zwischenraum („12kg“, „20°C“) |
+| 17.2 | Punkt am Ende einer Überschrift |
+
+| DIN 1301-1 | Meldung |
+|---|---|
+| 9.1 | falsche Groß- oder Kleinschreibung („KG“, „Khz“, „kw“, „°c“, „°K“) |
+| 9.1 | Zwischenraum in „° C“ |
+| Tabelle 3 | Abkürzung statt Einheitenzeichen („Std.“, „sec“, „qm“, „ccm“, „kmh“, „U/min“) |
+| – | Einheit außerhalb des SI („PS“, „kcal“, „Torr“, „atm“, „Å“), mit der SI-Einheit, in der man sie angibt |
+| 7.2 | Hochzahl als Ziffer oder mit Dach („m2“, „m^3“) |
+| 7.3, 7.4 | doppelter Vorsatz („mµm“), Vorsatz am Kilogramm („µkg“ statt „mg“) |
+| 9.5 | mehrere Schrägstriche („W/K/m“ statt „W/(K·m)“) |
+| DIN 1313 | Einheit in eckigen Klammern („Masse [kg]“ statt „Masse in kg“) |
+
+Die Einheiten prüft es auch in einer englischen Arbeit, die Regeln der
+DIN 5008 nur in einer deutschen. Normnummern („ISO 14001“), Abschnitts- und Versionsnummern meldet es nicht.
+Eine unbegründete Meldung – eine Postleitzahl, ein Produktname – schaltest
+du mit einem Kommentar am Zeilenende ab:
+
+```typst
+Die Proben kamen aus 21073 Hamburg. // din: aus
+```
+
+Keine Meldung ist ein Abbruchgrund. Mit `--streng` endet das Skript mit
+Fehlercode 1, sobald es etwas findet – etwa für eine automatische Prüfung
+vor dem Einreichen.
+
+### 5.4 Unterschied Druck- und Onlinefassung
 
 Beide entstehen aus derselben Quelle; `--input ausgabe=druck` schaltet um.
 
@@ -463,10 +621,10 @@ Fehlt er, bricht der Bau mit einer Meldung ab, die die Stelle nennt:
 #figure(abbildung("aufbau.png", alt: "Versuchsstand mit …"),
         caption: [Aufbau des Versuchsstands.])
 
-#numbered-equation($ E = m c^2 $, alt: "E ist gleich m mal c hoch zwei")
+#numbered-equation($ E = m dot c^2 $, alt: "E ist gleich m mal c hoch zwei")
 ```
 
-### 5.4 Abbildungen, Tabellen und Formeln
+### 5.5 Abbildungen, Tabellen und Formeln
 
 Abbildungen und Tabellen sind gewöhnliche Typst-`figure`. Die Vorlage
 beschriftet sie im Zuschnitt der Reihe: der Bezeichner fett in ISEM-Petrol,
@@ -480,18 +638,41 @@ die Nummer kapitelweise gezählt, Abbildungen **unterhalb**, Tabellen
 ) <abb-aufbau>
 
 #figure(
-  table(columns: (1fr, 1fr), [*Merkmal*], [*Wert*], [Masse], [12 kg]),
+  table(
+    columns: 2,
+    align: (left, right),
+    table.header([Merkmal], [Wert]),
+    [Masse in kg], [12,4],
+    [Länge in mm], [240],
+  ),
   caption: [Kenngrößen des Prüflings.],
 ) <tab-kenngroessen>
 
-#numbered-equation($ E = m c^2 $) <gl-energie>
+#numbered-equation($ E = m dot c^2 $) <gl-energie>
 ```
+
+**Tabellen** setzt die Vorlage nach den Regeln des Buchsatzes (booktabs):
+eine kräftige Linie über dem Kopf, eine feine darunter und eine kräftige
+unter der letzten Zeile — keine senkrechten Linien, keine Kästen. Die erste
+Zeile ist der Kopf. Text steht links, Zahlen stehen rechts
+(`align: (left, right)`), die Einheit gehört in den Kopf oder an die
+Zeilenbezeichnung, nicht in jede Zelle. Wer eigene Linien braucht, gibt
+`stroke:` an und bekommt dann genau diese; für einen gestuften Kopf zieht
+`table.hline(start: 1, end: 3, stroke: 0.5pt + schwarz)` eine Teillinie.
 
 Verwiesen wird mit `@abb-aufbau`; Typst schreibt „Abbildung 2.1" und hält die
 Nummer beim Verschieben aktuell. `abbildung(name)` sucht die Datei in
 `inhalt/abbildungen/`, skaliert das Bild auf Satzbreite und begrenzt die
 Höhe, damit es nicht über den Satzspiegel läuft. Abgesetzte Formeln ohne
 `numbered-equation` bleiben ohne Nummer.
+
+**Malzeichen.** Typst setzt nebeneinanderstehende Größen in einer Formel eng
+(`$m c^2$` ergibt „mc²“) — das Leerzeichen im Quelltext trennt nur die
+Buchstaben. Ein Produkt bekommt einen Malpunkt (`$m dot c^2$`, „m · c²“) oder
+einen schmalen Zwischenraum (`$m thin c^2$`); die Vorlage nutzt durchgehend
+den Malpunkt. Dasselbe gilt für Einheiten im Fließtext: „12 N m“ oder
+„12 N·m“; aus `12 Nm` macht die Vorlage „12 N m“, aus `5 kWh` „5 kW h“
+(siehe 5.3).
 
 **Übernommene Abbildungen brauchen eine Quellenangabe** (das verlangt auch
 der TUHH-Leitfaden). Sie gehört mit `#bildquelle(<schlüssel>)` in die
@@ -569,7 +750,7 @@ Der bequeme Weg ist ein Add-on, das die `.bib`-Datei automatisch aktuell hält:
 
 ## 7. Was die Prüfskripte machen
 
-`.\template\bauen.ps1` baut nicht nur, sondern prüft auch. Drei Berichte:
+`.\template\bauen.ps1` baut nicht nur, sondern prüft auch. Die Berichte:
 
 | Skript | prüft |
 |---|---|
@@ -577,6 +758,7 @@ Der bequeme Weg ist ein Add-on, das die `.bib`-Datei automatisch aktuell hält:
 | `template/innenteil/tools/pruefen.py` | Innenteilformat, Beschnitt, Sicherheitsabstand, 7 mm Falzkante, Bogenteilung, Bildauflösung, CMYK, reines K, OutputIntent, Lesezeichen |
 | `template/innenteil/tools/tuhh_pruefen.py` | die TUHH-Formalia am fertigen PDF |
 | `template/innenteil/tools/umbruch_pruefen.py` | Hurenkinder, Schusterjungen, Trennungen über den Seitenumbruch, Trennungsleitern, kurze Schlusszeilen, Bildauflösung |
+| `template/innenteil/tools/din_pruefen.py` | Schreibweisen nach DIN 5008 und Einheiten nach DIN 1301 in den Quelltexten, die der Satz nicht selbst richten kann (siehe 5.3) |
 
 Dazu kommen `template/tools/umfang_pruefen.py` (gleicht die Seitenzahl im
 Cover gegen den Innenteil ab), die beiden Umbruch-Helfer
@@ -755,7 +937,7 @@ template/                     ← die Vorlage. Wird per git merge aktualisiert.
     buch.typ                  Zusammenbau: Titelei, Hauptteil, Verzeichnisse
     bezeichner.typ            deutsche und englische Bezeichnungen
     impressum.typ             Schmutztitel und Impressum der Reihe
-    tools/                    Druckdatei, Verkleinerung, Umbruch- und Formatprüfung
+    tools/                    Druckdatei, Verkleinerung, Umbruch-, Format- und DIN-5008-Prüfung
   cover/
     COVER.md                  Details zum Umschlag
     umschlag.typ  bildschirm.typ

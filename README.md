@@ -99,7 +99,7 @@ Vorlage unter `template/`.
 
 | | wofür | woher |
 |---|---|---|
-| **Typst** ab 0.13 | der Satz selbst | `winget install Typst.Typst` |
+| **Typst** ab 0.14 | der Satz selbst | `winget install Typst.Typst` |
 | **Python** ab 3.10 | Prüfskripte und Druckdateien | [python.org](https://www.python.org) |
 | **Ghostscript** | CMYK-Wandlung des Innenteils | [ghostscript.com](https://www.ghostscript.com) |
 | **Cambria** | die Schrift der Reihe | liegt jedem Windows und jedem Office bei |
@@ -174,6 +174,7 @@ cd inhalt
 python ../template/innenteil/tools/pruefen.py           # Druckvorgaben: Format, Beschnitt, Farbe, Schriften
 python ../template/innenteil/tools/tuhh_pruefen.py      # Formalia der TUHH
 python ../template/innenteil/tools/umbruch_pruefen.py   # Hurenkinder, Schusterjungen, Trennungen
+python ../template/innenteil/tools/din_pruefen.py       # Schreibweisen nach DIN 5008 und DIN 1301 im Quelltext
 ```
 
 ### Übernahme einer bereits gesetzten Arbeit
