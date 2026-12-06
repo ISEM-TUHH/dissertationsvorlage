@@ -12,7 +12,7 @@ jedem Ergebnis den Befehl, der es erzeugt hat.
 Der Satz folgt den Formalia der Technischen Universität Hamburg und den
 Gepflogenheiten des Buchdrucks. Beides zusammen ergibt eine Reihe von
 Entscheidungen, die man im fertigen Buch kaum bemerkt, solange sie richtig
-getroffen sind — und die sofort auffallen, wenn sie fehlen. Ein Absatz
+getroffen sind – und die sofort auffallen, wenn sie fehlen. Ein Absatz
 beginnt deshalb mit einem Einzug und nicht mit einer Leerzeile, alle Zeilen
 liegen auf einem festen Raster, und der Bundsteg ist schmaler als der
 Außensteg, weil ein gebundenes Buch am Bund einige Millimeter verschluckt.
@@ -27,7 +27,7 @@ gespeist, `inhalt/literatur.bib`, und kann deshalb nicht auseinanderlaufen.
 
 === Eine Ebene tiefer
 
-Auf jeder Gliederungsebene muss es mindestens zwei Abschnitte geben — ein
+Auf jeder Gliederungsebene muss es mindestens zwei Abschnitte geben – ein
 1.1.1 ohne 1.1.2 ist nach dem TUHH-Leitfaden unzulässig. Die Vorlage prüft
 das nicht für dich, aber sie macht es sichtbar: Wer nur einen
 Unterabschnitt anlegt, sieht ihn im Inhaltsverzeichnis allein stehen.
@@ -43,7 +43,7 @@ Inhaltsverzeichnis soll, gibt es `#zwischentitel[…]`:
 
 Er ist fett und etwas kleiner als der Fließtext, wird nicht nummeriert und
 taucht in keinem Verzeichnis auf. Für die Gliederung innerhalb eines längeren
-Abschnitts ist er das richtige Mittel — eine echte vierte Ebene würde das
+Abschnitts ist er das richtige Mittel – eine echte vierte Ebene würde das
 Inhaltsverzeichnis überladen.
 
 === Und die zweite auf gleicher Ebene
@@ -69,9 +69,12 @@ Dasselbe gilt für nummerierte Aufzählungen:
 Mikrotypografie kommt von selbst: z.B. und z. B. werden beide zu
 „z.#h(0pt)B.“, ebenso u.a., d.h. und i.d.R. Vor Bezugsgrößen steht ein
 schmales geschütztes Leerzeichen: Abb. 3, Kap. 2, Nr. 5, § 6, 15 %, 230 V,
-12,5 kg und 1. Januar 2026. Du musst dafür nichts tun — schreib die
+12,5 kg und 1. Januar 2026. Du musst dafür nichts tun – schreib die
 Abkürzung so, wie sie dir aus der Feder fließt, und die Vorlage setzt den
-richtigen Abstand.
+richtigen Abstand. Ebenso hält sie sich an die Schreibregeln der DIN 5008:
+Ein Einschub zwischen Bindestrichen - wie dieser - bekommt Halbgeviertstriche,
+und 3 + 4 = 7 oder 10 - 20 Seiten brechen nicht mitten im Ausdruck um. Was
+sie nicht selbst richten kann, meldet `din5008_pruefen.py` beim Bauen.
 
 Zitierte Personen stehen in Kapitälchen: #autor[Albers] beschreibt das
 Modell der SGE, #autor[Ropohl] das systemische Denken. Der Aufruf lautet
@@ -83,7 +86,7 @@ Formelschrift. Das gilt auch für einzelne Größen im Fließtext: Die Masse
 #mathe($m$, alt: "m") und die Lichtgeschwindigkeit #mathe($c$, alt: "c")
 werden mit `#mathe($m$, alt: "m")` gesetzt und erscheinen dadurch kursiv und
 in derselben Schrift wie die abgesetzte Formel. Das `alt` ist die
-Textalternative für Screenreader — ohne sie lässt sich die barrierefreie
+Textalternative für Screenreader – ohne sie lässt sich die barrierefreie
 Archivfassung (PDF/UA) nicht bauen.
 
 == Aufbau der Arbeit
@@ -97,5 +100,5 @@ Kapitel fängt auf einer rechten Seite an.
 
 Hinten folgen Anhang, Literaturverzeichnis und die Verzeichnisse der
 Abbildungen, Tabellen, Formelzeichen, Abkürzungen und Definitionen. Welche
-davon mitkommen, steht in `inhalt/angaben.typ` — jeder Teil hat dort einen
+davon mitkommen, steht in `inhalt/angaben.typ` – jeder Teil hat dort einen
 eigenen Schalter, und keiner muss von Hand gepflegt werden.

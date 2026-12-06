@@ -24,7 +24,7 @@ Aufzählungen tragen die Hausfarbe, auch über mehrere Ebenen hinweg:
 
 Was dieser Demoband zeigt, zeigt er vollständig: Jede Auszeichnung, jedes
 Verzeichnis und jede Prüfung, die hier vorkommt, funktioniert in einer
-richtigen Arbeit genauso. Was du zusätzlich brauchst — mehr Kapitel, echte
-Abbildungen, deine Literatur — kommt an dieselben Stellen.
+richtigen Arbeit genauso. Was du zusätzlich brauchst – mehr Kapitel, echte
+Abbildungen, deine Literatur – kommt an dieselben Stellen.
 
 #lorem(60)

@@ -174,6 +174,7 @@ cd inhalt
 python ../template/innenteil/tools/pruefen.py           # Druckvorgaben: Format, Beschnitt, Farbe, Schriften
 python ../template/innenteil/tools/tuhh_pruefen.py      # Formalia der TUHH
 python ../template/innenteil/tools/umbruch_pruefen.py   # Hurenkinder, Schusterjungen, Trennungen
+python ../template/innenteil/tools/din5008_pruefen.py   # Schreibweisen nach DIN 5008 im Quelltext
 ```
 
 ### Übernahme einer bereits gesetzten Arbeit

@@ -40,3 +40,7 @@ echo ""
 
 echo ""
 "$py" ../template/innenteil/tools/umbruch_pruefen.py ../build/Druckversion/innenteil.pdf
+
+# Schreibweisen nach DIN 5008, die der Satz nicht selbst richten kann
+echo ""
+"$py" ../template/innenteil/tools/din5008_pruefen.py || true

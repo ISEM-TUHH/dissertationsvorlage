@@ -244,6 +244,17 @@
   teile.filter(x => x != "").map(x => x + ".").join(schmalraum)
 }
 
+/// Ersetzt `it` durch `ersatz`, aber nur im Fliesztext: Quelltext (`raw`)
+/// und Formeln stehen in eigener Schrift und bleiben, wie sie sind - dort
+/// ist " - " ein Minus und "50%" eine Breitenangabe. Mit `nur-de` greift
+/// die Regel nur in deutschem Text; im Englischen gelten andere Gewohnheiten
+/// (Gedankenstrich, Prozentzeichen ohne Zwischenraum).
+#let im-fliesztext(it, ersatz, nur-de: true) = context {
+  let schrift = lower(repr(text.font))
+  let fliesztext = schrift.contains(lower(body-font)) and not schrift.contains("math")
+  if fliesztext and (not nur-de or text.lang == "de") { ersatz } else { it }
+}
+
 /// Name einer zitierten Person in Kapitaelchen.
 ///
 ///     #autor[Albers] beschreibt das Modell der SGE.
@@ -507,9 +518,43 @@
     })
   })
 
-  // ── Schmale geschuetzte Leerzeichen ─────────────────────────────────────
-  // Mehrgliedrige Abkuerzungen. Die laengste Form steht zuerst, damit
-  // "i. d. R." nicht als "d. h." missverstanden wird.
+  // ── Zwischenraeume nach DIN 5008 ────────────────────────────────────────
+  // Die folgenden Regeln setzen die Zwischenraum- und Strichregeln der
+  // DIN 5008 (Abschnitte 6 bis 12) um, soweit sie sich am Text erkennen
+  // lassen. Was sich nicht sicher erkennen laesst, meldet
+  // tools/din5008_pruefen.py; docs/ANLEITUNG.md beschreibt beides.
+  //
+  // Bewusst abweichend von der Norm, die fuer die Textverarbeitung
+  // geschrieben ist: Wo sie ein geschuetztes Leerzeichen verlangt, steht
+  // zwischen Zahl und Einheit, in Abkuerzungen und in gegliederten Zahlen
+  // ein schmales geschuetztes Leerzeichen - wie im Buchsatz ueblich.
+  // Geschuetzt ist es so wie das der Norm.
+  //
+  // Ueberschneiden sich die Treffer mehrerer Regeln, wendet Typst die an,
+  // deren Treffer weiter links beginnt; bei gleichem Anfang gewinnt die
+  // spaeter stehende. Was eine Regel ausgibt, bearbeiten die uebrigen
+  // weiter. Daher die Reihenfolge unten, und daher beginnen die
+  // Zahlenregeln mit der ganzen (gegliederten) Zahl.
+
+  // Rechen- und Vergleichszeichen mit Zwischenraum (DIN 5008, 10.1 bis
+  // 10.6 und 10.9): "3 + 6 = 9", "25 × 35 cm", "Maszstab 1 : 100",
+  // "< 10 000". Beide Zwischenraeume werden geschuetzt, damit kein Zeichen
+  // allein am Zeilenanfang oder -ende steht. Formeln in `$...$` sind davon
+  // nicht betroffen.
+  show regex("[ \u{00A0}][+−×⋅·=≠≈≤≥<>:][ \u{00A0}]"): it => {
+    let z = it.text.clusters()
+    im-fliesztext(it, "\u{00A0}" + z.at(1) + "\u{00A0}", nur-de: false)
+  }
+
+  // Auslassungspunkte (6.4) stehen hinter einem geschuetzten Leerzeichen,
+  // damit sie nicht allein am Zeilenanfang stehen: "Der Horcher an der
+  // Wand …", "Forschung […] erfordern".
+  show regex("[ \u{00A0}](?:…|\[…\])"): it => (
+    im-fliesztext(it, "\u{00A0}" + it.text.clusters().slice(1).join(), nur-de: false)
+  )
+
+  // Mehrgliedrige Abkuerzungen (6.5, 7.2). Die laengste Form steht zuerst,
+  // damit "i. d. R." nicht als "d. h." missverstanden wird.
   show regex(
     "\b(?:i\.\s?d\.\s?R|u\.\s?s\.\s?w|d\.\s?h|z\.\s?B|z\.\s?T"
       + "|u\.\s?a|u\.\s?U|u\.\s?Ä|o\.\s?Ä|v\.\s?a|s\.\s?o|s\.\s?u"
@@ -517,10 +562,10 @@
   ): it => mit-schmalraum(it.text)
 
   // Einzelne Abkuerzung vor einer Zahl: "S. 12", "Abb. 2.1", "Bd. II",
-  // "Anh. A". Zahl und Abkuerzung bilden eine Einheit wie Zahl und Einheit
-  // und stehen darum mit Schmalraum. Die Zahl (oder roemische Ziffer,
-  // oder der Anhangbuchstabe) gehoert zum Muster, weil Typsts regex keinen
-  // Blick nach vorn kennt; sie wird unveraendert wieder ausgegeben.
+  // "Anh. A" (7.2). Zahl und Abkuerzung bilden eine Einheit wie Zahl und
+  // Einheit und stehen darum mit Schmalraum. Die Zahl (oder roemische
+  // Ziffer, oder der Anhangbuchstabe) gehoert zum Muster, weil Typsts regex
+  // keinen Blick nach vorn kennt; sie wird unveraendert wieder ausgegeben.
   show regex(
     "\b(?:S|Nr|Bd|Abb|Tab|Kap|Gl|Anh|Abs|Art|Aufl|Fn|Anm|Jh)\.[ \u{00A0}]"
       + "(?:[0-9]|[IVXLC]+\b|[A-Z]\b)",
@@ -535,19 +580,48 @@
   // ein Schmalraum liesze "Prof.Dr." zusammenkleben. Der geschuetzte
   // Zwischenraum dehnt sich im Blocksatz wie jeder andere. Abkuerzungen wie
   // "ggf.", "evtl." oder "z. Zt." duerfen am Zeilenende stehen und bleiben
-  // darum ungeschuetzt; "St." ist mehrdeutig (Sankt, Stueck).
+  // darum ungeschuetzt.
   show regex("\b(?:vgl|Vgl|ca|Prof|Dipl|Dr|Hrsg)\.[ \u{00A0}]"): it => (
     it.text.trim() + "\u{00A0}"
   )
+  // "St." und "Hl." vor einem Namen: "St. Pauli", "Hl. Geist" (7.2). Nur
+  // vor einem Groszbuchstaben - "3 St." (Stueck) bleibt, wie es ist.
+  show regex("\b(?:St|Hl)\.[ \u{00A0}][A-ZÄÖÜ]"): it => (
+    it.text.replace(regex("[ \u{00A0}]"), "\u{00A0}")
+  )
 
-  // Zahl und Einheitenzeichen. Ohne Wortgrenze am Ende, sonst greift die
-  // Regel bei "15 %," nicht - hinter dem Prozentzeichen steht kein Buchstabe.
-  show regex("[0-9][ \u{00A0}](?:%|‰|°C|°|€)"): it => (
+  // Gegliederte Zahlen (11.2): "12 300", "1 250 000". Der Zwischenraum
+  // zwischen den Dreiergruppen wird schmal und geschuetzt, damit die Zahl
+  // nicht auf zwei Zeilen faellt. Als gegliedert gilt eine Zahl ab fuenf
+  // Stellen - vierstellige Zahlen gliedert die Norm nicht, "Tabelle 3 100
+  // Proben" bleibt darum unberuehrt.
+  let zahl = "(?:[0-9]{1,3}(?:[ \u{00A0}\u{202F}][0-9]{3})+|[0-9])"
+  show regex(
+    "\b(?:[0-9]{2,3}(?:[ \u{00A0}\u{202F}][0-9]{3})+"
+      + "|[0-9](?:[ \u{00A0}\u{202F}][0-9]{3}){2,})\b",
+  ): it => im-fliesztext(it, it.text.replace(regex("[ \u{00A0}]"), schmalraum), nur-de: false)
+
+  // Prozent und Promille (10.7): "15 %", "2 ‰". Steht das Zeichen im
+  // deutschen Text ohne Zwischenraum an der Zahl, wird der Schmalraum
+  // eingefuegt - im Englischen ist "15%" ueblich und bleibt.
+  show regex(zahl + "[ \u{00A0}\u{202F}]?[%‰]"): it => {
+    let t = it.text.replace(regex("[ \u{00A0}]"), schmalraum)
+    if t.ends-with(regex("[0-9][%‰]")) {
+      im-fliesztext(it, t.replace(
+        regex("([0-9])([%‰])$"),
+        m => m.captures.at(0) + schmalraum + m.captures.at(1),
+      ))
+    } else { t }
+  }
+
+  // Zahl und Einheitenzeichen: "20 °C", "12 €" (6.6, 12.2). Ohne
+  // Wortgrenze am Ende, sonst greift die Regel bei "12 €," nicht.
+  show regex(zahl + "[ \u{00A0}](?:°C|°|€)"): it => (
     it.text.replace(regex("[ \u{00A0}]"), schmalraum)
   )
 
-  // Zahl und Einheit in Buchstaben. Bewusst ohne mehrdeutige Kuerzel wie
-  // "a" (Jahr) oder "d" (Tag), die auch Woerter sein koennen.
+  // Zahl und Einheit in Buchstaben (6.6, 12.2). Bewusst ohne mehrdeutige
+  // Kuerzel wie "a" (Jahr) oder "d" (Tag), die auch Woerter sein koennen.
   //
   // Ein Produkt von Einheiten steht mit Zwischenraum oder Malpunkt
   // ("12 N m", "12 N·m", "5 kW · h"), nie eng - "Nm" liest sich sonst wie
@@ -555,12 +629,12 @@
   // Zwischenraum darin wird ein Schmalraum, damit "N" und "m" nicht auf
   // zwei Zeilen fallen.
   let einheit = (
-    "(?:EUR|mm|cm|dm|km|µm|nm|kg|mg|kN|Nm|kWh|MWh"
+    "(?:EUR|USD|CHF|GBP|JPY|mm|cm|dm|km|µm|nm|kg|mg|kN|Nm|kWh|MWh"
       + "|kW|MW|Wh|kHz|MHz|Hz|kPa|MPa|GPa|Pa|bar|ml|dpi|min|ms|kB|MB|GB|TB"
       + "|m|g|t|s|h|W|V|A|N|l)\b"
   )
   let mal = "(?:[ \u{00A0}\u{202F}]?[·⋅][ \u{00A0}\u{202F}]?|[ \u{00A0}\u{202F}])"
-  show regex("[0-9][ \u{00A0}]" + einheit + "(?:" + mal + einheit + ")*"): it => (
+  show regex(zahl + "[ \u{00A0}]" + einheit + "(?:" + mal + einheit + ")*"): it => (
     it.text.replace(regex("[ \u{00A0}]"), schmalraum)
   )
 
@@ -577,12 +651,57 @@
     } else { it }
   }
 
-  // Paragrafenzeichen und Datumsangaben.
+  // Waehrung vor dem Betrag: "EUR 270,00", "€ 12" (6.6). Steht hinter der
+  // Akronymregel, damit sie bei gleichem Anfang gewinnt; "EUR" wird danach
+  // trotzdem gesperrt.
+  show regex("(?:\b(?:EUR|USD|CHF|GBP|JPY)|€)[ \u{00A0}]" + zahl): it => (
+    im-fliesztext(it, it.text.replace(regex("[ \u{00A0}]"), schmalraum), nur-de: false)
+  )
+
+  // Paragrafenzeichen (9.1): "§ 25", "§§ 13 – 23".
   show regex("§§?[ \u{00A0}]"): it => it.text.trim() + schmalraum
+
+  // Datum (7.2, 11.4.2): "1. Mai 2019", "3. Aug. 2019", "im Mai 2019".
+  // Tag und Monat stehen mit Schmalraum, Monat und Jahr mit geschuetztem
+  // Wortzwischenraum - kein Teil soll allein in die naechste Zeile.
+  let monat = (
+    "(?:(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September"
+      + "|Oktober|November|Dezember)\b"
+      + "|(?:Jan|Feb|Febr|Mär|Apr|Jun|Jul|Aug|Sep|Sept|Okt|Nov|Dez)\.)"
+  )
   show regex(
-    "\b[0-9]{1,2}\.[ \u{00A0}](?:Januar|Februar|März|April|Mai|Juni|Juli"
-      + "|August|September|Oktober|November|Dezember)\b",
-  ): it => it.text.replace(regex("[ \u{00A0}]"), schmalraum)
+    "(?:\b[0-9]{1,2}\.[ \u{00A0}]" + monat + "(?:[ \u{00A0}][0-9]{4}\b)?)"
+      + "|(?:\b" + monat + "[ \u{00A0}][0-9]{4}\b)",
+  ): it => (
+    it
+      .text
+      .replace(regex("^([0-9]{1,2}\.)[ \u{00A0}]"), m => m.captures.at(0) + schmalraum)
+      .replace(regex("[ \u{00A0}]([0-9]{4})$"), m => "\u{00A0}" + m.captures.at(0))
+  )
+
+  // Gedankenstrich, Bis-Strich, Streckenstrich und Schraegstrich mit
+  // Zwischenraum (8.2, 9.3 bis 9.6). Im deutschen Text werden der
+  // Bindestrich " - " und der englische Geviertstrich " — " zum
+  // Halbgeviertstrich " – ". Davor steht ein geschuetztes Leerzeichen,
+  // damit der Strich nicht am Zeilenanfang steht; dahinter bleibt der
+  // Zwischenraum oder Satzzeichen, wie es getippt ist ("zu Unrecht –,").
+  // Folgt der Strich auf eine Zahl ("10 – 20", "§§ 13 – 23"), ist er ein
+  // Bis-Strich: dann wird auch der Zwischenraum dahinter geschuetzt. Diese
+  // Regel steht zuletzt, damit sie bei gleichem Anfang gewinnt.
+  show regex("[0-9]?[ \u{00A0}][-–—/][ \u{00A0},;.:!?)]"): it => {
+    let z = it.text.clusters()
+    let ziffer = z.first().match(regex("[0-9]")) != none
+    let strich = z.at(if ziffer { 2 } else { 1 })
+    let zeichen = if strich == "/" { "/" } else { "–" }
+    let bis = ziffer and strich in ("-", "–") and z.last() in (" ", "\u{00A0}")
+    let ersatz = (
+      (if ziffer { z.first() } else { "" })
+        + "\u{00A0}"
+        + zeichen
+        + (if bis { "\u{00A0}" } else { z.last() })
+    )
+    im-fliesztext(it, ersatz, nur-de: strich != "/")
+  }
 
   // Umbruchqualitaet. Typst bricht den ganzen Absatz auf einmal um; mit
   // erhoehten Kosten fuer Schusterjungen, Hurenkinder und einzelne Woerter
@@ -653,7 +772,8 @@
     } else { none }
     let im-anhang = anhang-modus.get()
     let groesze = if nummer != none and not im-anhang { 18pt } else { 12pt }
-    let koerper = text(font: display-font, size: groesze, weight: "bold", {
+    // Ueberschriften werden nicht getrennt (DIN 5008, 17.2).
+    let koerper = text(font: display-font, size: groesze, weight: "bold", hyphenate: false, {
       if nummer == none {
         set par(justify: false, hanging-indent: heading-hang, first-line-indent: 0pt)
         it.body
@@ -685,13 +805,13 @@
     let groesze = heading-size.at(str(stufe), default: 10pt)
     // Vorlauf und Luft nach `heading-vor` und `heading-luft`, der Rest wird
     // auf volle Zeilen aufgerundet; `sticky` haelt die Ueberschrift beim
-    // folgenden Text.
+    // folgenden Text. Getrennt wird nicht (DIN 5008, 17.2).
     raster-block(
       vor: heading-vor.at(str(stufe)),
       luft: heading-luft.at(str(stufe)),
       sticky: true,
       auf-grundlinie(groesze,
-      text(font: display-font, size: groesze, weight: "bold", {
+      text(font: display-font, size: groesze, weight: "bold", hyphenate: false, {
         if it.numbering != none {
           nummeriert(
             counter(heading).display(it.numbering),

@@ -13,7 +13,7 @@ im Text von selbst mit. Dasselbe gilt für Verweise auf @kap-einleitung,
 #lorem(55)
 
 Fachbegriffe lassen sich in einem Kasten hervorheben. Der Kasten zählt sich
-selbst und erscheint zugleich im Glossar am Ende des Bandes — die Nummer
+selbst und erscheint zugleich im Glossar am Ende des Bandes – die Nummer
 schreibst du nicht, sie entsteht:
 
 #definitionsbox[Sicht][
@@ -24,7 +24,7 @@ schreibst du nicht, sie entsteht:
 Die Abbildung wird #emph[unterhalb] beschriftet. Bilddateien liegen in
 `inhalt/abbildungen/` und werden nur mit ihrem Dateinamen aufgerufen:
 `abbildung("aufbau.png", alt: "…")`. Eine übernommene Abbildung bekommt ihre
-Quelle mit `#bildquelle(<schlüssel>)` direkt in die Beschriftung — die
+Quelle mit `#bildquelle(<schlüssel>)` direkt in die Beschriftung – die
 Fußnote mit der Quellenangabe steht dann auf der Seite der Abbildung, und im
 Abbildungsverzeichnis hinten bleibt sie weg:
 
@@ -35,7 +35,7 @@ Abbildungsverzeichnis hinten bleibt sie weg:
 
 Eine Quelle wird über ihren Schlüssel zitiert @beispiel2024. Der
 Zitierstil des ISEM setzt daraus selbst eine Fußnote. Steht das Zitat
-innerhalb einer eigenen Fußnote, nimmt man `#quelle(<schlüssel>)` — sonst
+innerhalb einer eigenen Fußnote, nimmt man `#quelle(<schlüssel>)` – sonst
 entstünde eine Fußnote in der Fußnote.#footnote[So sieht das aus:
 #quelle(<beispiel2024>) und #quelle(<beispiel2023>).]
 
