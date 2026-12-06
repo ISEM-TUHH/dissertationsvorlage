@@ -881,8 +881,10 @@
     spacing: raster-phase,
     numbering: (..n) => text(fill: accent, numbering("1.", ..n.pos())),
   )
-  show list: set block(above: raster-phase, below: raster-phase)
-  show enum: set block(above: raster-phase, below: raster-phase)
+  // Vor und nach einer Liste steht eine Leerzeile; raster-phase haelt die
+  // Liste dabei auf dem Grundlinienraster.
+  show list: set block(above: raster + raster-phase, below: raster + raster-phase)
+  show enum: set block(above: raster + raster-phase, below: raster + raster-phase)
 
   // ── Ueberschriften ──────────────────────────────────────────────────────
   // Ebene 1 wird von `kapitel()` gesetzt und ist hier nur verborgen
@@ -1047,8 +1049,8 @@
   // In absoluter Groesze, weil `context` den Grad des Flieszttextes sieht.
   let noten-einzug = 1.2 * 9pt // 1,2 em der Notenschrift
   //
-  // Mehrere Belege in einer Note: Wird die Note ohnehin laenger als zwei
-  // Zeilen, beginnt jeder weitere Beleg auf einer neuen Zeile, umbrochen
+  // Mehrere Belege in einer Note: Bricht die Note ohnehin um, ist sie also
+  // laenger als eine Zeile, beginnt jeder weitere Beleg auf einer neuen Zeile, umbrochen
   // nach dem Semikolon. Die Belege lassen sich so auf einen Blick
   // auseinanderhalten; eine kurze Note bleibt dagegen geschlossen.
   // Eine Belegfolge erkennt man an ihrer Note: Typst setzt sie als Folge
@@ -1078,8 +1080,8 @@
     if belege.len() < 2 { return noten-absatz(einzug, it) }
     layout(groesze => {
       let hoehe(x) = measure(block(width: groesze.width, x)).height
-      let zwei-zeilen = hoehe(noten-absatz(0pt, [x \ x]))
-      if hoehe(noten-absatz(einzug, it)) <= zwei-zeilen + 0.1pt {
+      let eine-zeile = hoehe(noten-absatz(0pt, [x]))
+      if hoehe(noten-absatz(einzug, it)) <= eine-zeile + 0.1pt {
         return noten-absatz(einzug, it)
       }
       let verweis = belege.first().func()
