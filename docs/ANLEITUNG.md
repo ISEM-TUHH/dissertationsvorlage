@@ -439,14 +439,18 @@ bringt echte mit:
 #autor[Albers] beschreibt das Modell der SGE.
 ```
 
-### 5.3 Schreibregeln nach DIN 5008
+### 5.3 Schreibregeln nach DIN 5008 und DIN 1301
 
 DIN 5008 legt die Schreib- und Gestaltungsregeln für die Textverarbeitung
-fest. Für eine Dissertation zählen vor allem ihre Abschnitte über
-Zwischenräume, Striche, Rechenzeichen und Zahlen. Was sich am Text sicher
-erkennen lässt, setzt die Vorlage beim Setzen selbst um
-(`template/innenteil/isem.typ`, Abschnitt „Zwischenräume nach DIN 5008“).
-Du schreibst so, wie es dir aus der Feder fließt:
+fest, DIN 1301 die Einheiten und ihre Zeichen. Für eine Dissertation zählen
+aus DIN 5008 vor allem die Abschnitte über Zwischenräume, Striche,
+Rechenzeichen und Zahlen, aus DIN 1301 Teil 1 die Schreibweise der
+Einheiten. Die Vorlage folgt dabei dem Entwurf DIN 1301-1:2025-03, der dem
+aktuellen SI entspricht, und für Pegel und Verhältnisse dem Beiblatt 1. Was
+sich am Text sicher erkennen lässt, setzt die Vorlage beim Setzen selbst um
+(`template/innenteil/isem.typ`, Abschnitte „Zwischenräume nach DIN 5008“
+und „Einheiten nach DIN 1301“). Du schreibst so, wie es dir aus der Feder
+fließt:
 
 | DIN 5008 | du schreibst | die Vorlage setzt |
 |---|---|---|
@@ -458,7 +462,7 @@ Du schreibst so, wie es dir aus der Feder fließt:
 | 10.1 bis 10.6, 10.9 | `3 + 6 = 9`, `Maßstab 1 : 100`, `< 10` | Rechenzeichen beidseitig geschützt |
 | 10.7 | `15%` oder `15 %` | „15 %“ mit schmalem Zwischenraum |
 | 11.2 | `12 300` | Dreiergruppen zusammengehalten |
-| 6.6, 12.2 | `12,5 kg`, `20 °C`, `EUR 270`, `12 N m` | Zahl und Einheit zusammengehalten |
+| 6.6, 12.2 | `12,5 kg`, `EUR 270` | Zahl und Einheit zusammengehalten (Einzelheiten unten) |
 | 7.2, 11.4.2 | `1. Mai 2019`, `im Mai 2019` | Tag, Monat und Jahr zusammengehalten |
 | 17.2 | – | Überschriften ohne Silbentrennung |
 
@@ -470,6 +474,38 @@ Eine Regel bleibt beim Schreiben: **Zahlen ab fünf Stellen gliederst du
 selbst** in Dreiergruppen („12 300“, nicht „12300“). Die Vorlage hält die
 Gruppen zusammen, kann aber nicht wissen, ob „21073“ eine Menge oder eine
 Postleitzahl ist. Vierstellige Zahlen bleiben ungegliedert.
+
+**Einheiten nach DIN 1301.** Steht hinter einer Zahl ein Einheitenzeichen,
+setzt die Vorlage es so, wie DIN 1301-1 es verlangt:
+
+| DIN 1301-1 | du schreibst | die Vorlage setzt |
+|---|---|---|
+| 9.2 | `12,5 kg`, `230 kV`, `4,7 µF`, `3 dB` | schmaler geschützter Zwischenraum zwischen Zahl und Einheit |
+| 9.2 | `90 °`, `45 ′`, `20 °C` | „90°“ und „45′“ ohne Zwischenraum, „20 °C“ mit |
+| 9.2 | `_bei 12 kg Last_` | die Einheit aufrecht, auch in kursivem Text |
+| 9.3, 9.5 | `12 N · m`, `50 km/h`, `3 W/m²` | die zusammengesetzte Einheit als Ganzes zusammengehalten |
+| 9.4 (Hausregel) | `12 Nm`, `3 kNm` | „12 N m“, „3 kN m“ |
+
+Erkannt werden die Einheiten des SI mit ihren Vorsätzen von f bis T, die
+neben dem SI zugelassenen wie min, h, l, t, bar, eV und ha sowie die
+Zeichen aus Beiblatt 1 (Np, dB, phon, sone, bit). Zeichen, die ebenso gut
+ein Wort oder eine Abkürzung sein können, lässt die Vorlage aus: a (Jahr),
+d (Tag), b und u sowie C, F, S, T, H und B ohne Vorsatz – sonst würde aus
+„Teil 2 C“ eine Ladung. Hinter diesen Zeichen setzt du den schmalen
+Zwischenraum selbst: `5#schmalraum;d`.
+
+**Newtonmeter.** DIN 1301-1 erlaubt für das Produkt aus Newton und Meter
+„N m“, „N·m“ und auch „Nm“ (9.4). Die Vorlage weicht hier bewusst ab und
+schreibt das Produkt immer getrennt, wie jedes andere Produkt von Einheiten
+(9.3): Aus `12 Nm` wird „12 N m“ mit schmalem Zwischenraum, `12 N·m` bleibt
+stehen. Bei „Nm²“ und „Nm³“ greift sie nicht ein, weil „Nm³“ meist den
+Normkubikmeter meint; ist das Produkt gemeint, schreib selbst `N m²`.
+
+**Eingabe.** Die Hochzahlen ² und ³ tippst du mit AltGr+2 und AltGr+3, das µ
+mit AltGr+M. Für einen negativen Exponenten ist der Schrägstrich meist
+einfacher: `km/h` statt „km · h⁻¹“. In Formeln greift keine dieser Regeln;
+dort stehen Einheiten als Text in Anführungszeichen, dann aufrecht, und mit
+einem schmalen Zwischenraum hinter der Zahl: `$F = 12 thin "kN"$`.
 
 **Was die Vorlage ohnehin erfüllt.** Fußnoten mit hochgestellten arabischen
 Ziffern, kleiner gesetzt und durch einen Strich vom Text getrennt (17.7);
@@ -501,10 +537,11 @@ Dezimalzahlen in einer Tabellenspalte richtet die Vorlage nicht am Komma
 aus (11.6): Gib allen Werten einer Spalte gleich viele Nachkommastellen,
 dann stehen die Kommas rechtsbündig untereinander. Folgt ein Bis-Strich auf
 eine Abkürzung mit Zahl („S. 2 - 4“), kann hinter dem Strich umbrochen
-werden; wer das verhindern will, schreibt `S. 2~--~4`.
+werden; wer das verhindern will, schreibt `S. 2~--~4`. „mN“ ist immer
+Millinewton; für Meter mal Newton schreibst du `N m` (DIN 1301-1, 9.4).
 
 **Automatische Prüfung.** Was sich nicht sicher automatisch richten lässt,
-meldet `template/innenteil/tools/din5008_pruefen.py`. Es liest die
+meldet `template/innenteil/tools/din_pruefen.py`. Es liest die
 Quelltexte in `inhalt/` (Fließtext, Beschriftungen und Fußnoten; Code,
 Formeln, Labels und URLs nicht) und läuft bei jedem Bau mit:
 
@@ -522,16 +559,27 @@ Formeln, Labels und URLs nicht) und läuft bei jedem Bau mit:
 | 11.2 | ungegliederte Zahl ab fünf Stellen |
 | 11.4 | zweistellige Jahreszahl im Datum; „2020-12-04“ und „04.12.2020“ gemischt |
 | 11.5 | Uhrzeit mit Punkt oder einstelliger Stunde („9.30 Uhr“ statt „09:30 Uhr“) |
-| 12.2, 12.3 | Einheit ohne Zwischenraum („12kg“, „20°C“), Winkelgrad mit Zwischenraum („90 °“) |
+| 12.2 | Einheit ohne Zwischenraum („12kg“, „20°C“) |
 | 17.2 | Punkt am Ende einer Überschrift |
-| DIN 1301 | „Nm“ statt „N m“ oder „N·m“ (verwechselbar mit nm) |
 
-Normnummern („ISO 14001“), Abschnitts- und Versionsnummern meldet es nicht.
+| DIN 1301-1 | Meldung |
+|---|---|
+| 9.1 | falsche Groß- oder Kleinschreibung („KG“, „Khz“, „kw“, „°c“, „°K“) |
+| 9.1 | Zwischenraum in „° C“ |
+| Tabelle 3 | Abkürzung statt Einheitenzeichen („Std.“, „sec“, „qm“, „ccm“, „kmh“, „U/min“) |
+| – | Einheit außerhalb des SI („PS“, „kcal“, „Torr“, „atm“, „Å“), mit der SI-Einheit, in der man sie angibt |
+| 7.2 | Hochzahl als Ziffer oder mit Dach („m2“, „m^3“) |
+| 7.3, 7.4 | doppelter Vorsatz („mµm“), Vorsatz am Kilogramm („µkg“ statt „mg“) |
+| 9.5 | mehrere Schrägstriche („W/K/m“ statt „W/(K·m)“) |
+| DIN 1313 | Einheit in eckigen Klammern („Masse [kg]“ statt „Masse in kg“) |
+
+Die Einheiten prüft es auch in einer englischen Arbeit, die Regeln der
+DIN 5008 nur in einer deutschen. Normnummern („ISO 14001“), Abschnitts- und Versionsnummern meldet es nicht.
 Eine unbegründete Meldung – eine Postleitzahl, ein Produktname – schaltest
 du mit einem Kommentar am Zeilenende ab:
 
 ```typst
-Die Proben kamen aus 21073 Hamburg. // din5008: aus
+Die Proben kamen aus 21073 Hamburg. // din: aus
 ```
 
 Keine Meldung ist ein Abbruchgrund. Mit `--streng` endet das Skript mit
@@ -619,7 +667,7 @@ Höhe, damit es nicht über den Satzspiegel läuft. Abgesetzte Formeln ohne
 Buchstaben. Ein Produkt bekommt einen Malpunkt (`$m dot c^2$`, „m · c²“) oder
 einen schmalen Zwischenraum (`$m thin c^2$`); die Vorlage nutzt durchgehend
 den Malpunkt. Dasselbe gilt für Einheiten im Fließtext: „12 N m“ oder
-„12 N·m“, nie „12 Nm“ — die Vorlage hält solche Produkte zusammen.
+„12 N·m“; aus `12 Nm` macht die Vorlage „12 N m“ (siehe 5.3).
 
 **Übernommene Abbildungen brauchen eine Quellenangabe** (das verlangt auch
 der TUHH-Leitfaden). Sie gehört mit `#bildquelle(<schlüssel>)` in die
@@ -705,7 +753,7 @@ Der bequeme Weg ist ein Add-on, das die `.bib`-Datei automatisch aktuell hält:
 | `template/innenteil/tools/pruefen.py` | Innenteilformat, Beschnitt, Sicherheitsabstand, 7 mm Falzkante, Bogenteilung, Bildauflösung, CMYK, reines K, OutputIntent, Lesezeichen |
 | `template/innenteil/tools/tuhh_pruefen.py` | die TUHH-Formalia am fertigen PDF |
 | `template/innenteil/tools/umbruch_pruefen.py` | Hurenkinder, Schusterjungen, Trennungen über den Seitenumbruch, Trennungsleitern, kurze Schlusszeilen, Bildauflösung |
-| `template/innenteil/tools/din5008_pruefen.py` | Schreibweisen nach DIN 5008 in den Quelltexten, die der Satz nicht selbst richten kann (siehe 5.3) |
+| `template/innenteil/tools/din_pruefen.py` | Schreibweisen nach DIN 5008 und Einheiten nach DIN 1301 in den Quelltexten, die der Satz nicht selbst richten kann (siehe 5.3) |
 
 Dazu kommen `template/tools/umfang_pruefen.py` (gleicht die Seitenzahl im
 Cover gegen den Innenteil ab), die beiden Umbruch-Helfer

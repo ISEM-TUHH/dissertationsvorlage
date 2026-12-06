@@ -255,6 +255,11 @@
   if fliesztext and (not nur-de or text.lang == "de") { ersatz } else { it }
 }
 
+// Verschachtelungstiefe von `emph`. Typst schaltet in `emph` den Schnitt
+// nur um und meldet ihn in `text.style` nicht; die Einheitenregel braucht
+// die Tiefe, um Einheiten auch in hervorgehobenem Text aufrecht zu setzen.
+#let kursiv-tiefe = state("isem-kursiv", 0)
+
 /// Name einer zitierten Person in Kapitaelchen.
 ///
 ///     #autor[Albers] beschreibt das Modell der SGE.
@@ -518,11 +523,18 @@
     })
   })
 
+  // Hervorhebungen zaehlen ihre Tiefe mit (siehe `kursiv-tiefe`).
+  show emph: it => {
+    kursiv-tiefe.update(n => n + 1)
+    it
+    kursiv-tiefe.update(n => n - 1)
+  }
+
   // ── Zwischenraeume nach DIN 5008 ────────────────────────────────────────
   // Die folgenden Regeln setzen die Zwischenraum- und Strichregeln der
   // DIN 5008 (Abschnitte 6 bis 12) um, soweit sie sich am Text erkennen
   // lassen. Was sich nicht sicher erkennen laesst, meldet
-  // tools/din5008_pruefen.py; docs/ANLEITUNG.md beschreibt beides.
+  // tools/din_pruefen.py; docs/ANLEITUNG.md beschreibt beides.
   //
   // Bewusst abweichend von der Norm, die fuer die Textverarbeitung
   // geschrieben ist: Wo sie ein geschuetztes Leerzeichen verlangt, steht
@@ -614,29 +626,79 @@
     } else { t }
   }
 
-  // Zahl und Einheitenzeichen: "20 °C", "12 €" (6.6, 12.2). Ohne
-  // Wortgrenze am Ende, sonst greift die Regel bei "12 €," nicht.
-  show regex(zahl + "[ \u{00A0}](?:°C|°|€)"): it => (
-    it.text.replace(regex("[ \u{00A0}]"), schmalraum)
+  // ── Einheiten nach DIN 1301 ─────────────────────────────────────────────
+  // Einheitenzeichen stehen nach dem Zahlenwert mit Abstand (DIN 1301-1,
+  // 9.2; DIN 5008, 12.2) - hier ein schmales geschuetztes Leerzeichen -,
+  // und sie stehen aufrecht, auch in kursivem Text. Erkannt werden die
+  // Zeichen der Tabellen 1 bis 4 der DIN 1301-1 mit den gebraeuchlichen
+  // Vorsaetzen aus Tabelle 5 (T bis f) und die einheitenaehnlichen Zeichen
+  // aus Beiblatt 1 (dB, Np, bit, phon, sone). Bewusst nicht erkannt werden
+  // Zeichen, die auch Woerter oder Gliederungsbuchstaben sein koennen:
+  // "a" (Jahr, Ar), "d" (Tag), "b" (Barn), "u" - und die Einheiten C, F,
+  // S, T, H und B, wenn sie ohne Vorsatz stehen ("Teil 2 C"). Mit Vorsatz
+  // ("4,7 µF", "3 dB") werden sie erkannt.
+
+  // Grad, Minute und Sekunde fuer Winkel stehen ohne Zwischenraum an der
+  // Zahl (DIN 1301-1, 9.2; DIN 5008, 12.3): "90 °" wird "90°". Grad Celsius
+  // und das Euro-Zeichen stehen mit Schmalraum: "20 °C", "12 €".
+  show regex(zahl + "[ \u{00A0}](?:°C|°F|°|′|″|€)"): it => {
+    let z = it.text.replace(regex("[ \u{00A0}]"), schmalraum)
+    if z.ends-with(regex("[°′″]")) and not z.ends-with(regex("°[CF]")) {
+      z.replace(regex(schmalraum + "([°′″])$"), m => m.captures.at(0))
+    } else { z }
+  }
+
+  // Einheiten, die einen Vorsatz tragen koennen, und solche, die (auch)
+  // allein erkannt werden. "Wh" steht vor "W", "Nm" vor "N", damit die
+  // laengere Form zuerst greift.
+  let vorsatz = "[TGMkhdcmµμnpf]"
+  let mit-vorsatz = (
+    "(?:mol|cd|Hz|Pa|Wb|lm|lx|Bq|Gy|Sv|kat|bar|eV|rad|sr|Wh|var|tex|bit"
+      + "|Nm|m|g|s|A|K|N|J|W|V|C|F|S|T|H|Ω|Ω|l|L|t|B)"
+  )
+  let allein = (
+    "(?:EUR|USD|CHF|GBP|JPY|dpi|min|ha|mmHg|dpt|Np|phon|sone"
+      + "|mol|cd|Hz|Pa|Wb|lm|lx|Bq|Gy|Sv|kat|bar|eV|rad|sr|Wh|var|tex|bit"
+      + "|Nm|Ω|Ω|m|g|s|h|t|l|L|A|K|N|J|W|V)"
+  )
+  // Hochgestellte Exponenten stehen hinter der Wortgrenze, weil "²" kein
+  // Buchstabe ist: "m²", "s⁻¹".
+  let einheit = (
+    "(?:" + vorsatz + mit-vorsatz + "|" + allein + ")\b(?:[²³]|⁻[¹²³])?"
+  )
+  // Produkte stehen mit Malpunkt oder Zwischenraum ("N·m", "N m",
+  // DIN 1301-1, 9.3), Quotienten mit Schraegstrich ("km/h", 9.5).
+  let mal = "(?:[ \u{00A0}\u{202F}]?[·⋅][ \u{00A0}\u{202F}]?|[ \u{00A0}\u{202F}]|/)"
+
+  // Das Newtonmeter steht als "N m" mit Schmalraum oder als "N·m", nie
+  // eng als "Nm". DIN 1301-1 (9.4) liesze "Nm" zu; die Vorlage setzt es
+  // trotzdem getrennt, damit sich das Produkt wie jedes andere liest.
+  // "Nm²" und "Nm³" (Normkubikmeter) bleiben, wie sie sind.
+  let newtonmeter(t) = t.replace(
+    regex("(" + vorsatz + "?N)m\b([²³]?)"),
+    m => if m.captures.at(1) == "" { m.captures.at(0) + schmalraum + "m" } else { m.text },
   )
 
-  // Zahl und Einheit in Buchstaben (6.6, 12.2). Bewusst ohne mehrdeutige
-  // Kuerzel wie "a" (Jahr) oder "d" (Tag), die auch Woerter sein koennen.
-  //
-  // Ein Produkt von Einheiten steht mit Zwischenraum oder Malpunkt
-  // ("12 N m", "12 N·m", "5 kW · h"), nie eng - "Nm" liest sich sonst wie
-  // Nanometer. Das Muster nimmt solche Produkte als Ganzes; jeder
-  // Zwischenraum darin wird ein Schmalraum, damit "N" und "m" nicht auf
-  // zwei Zeilen fallen.
-  let einheit = (
-    "(?:EUR|USD|CHF|GBP|JPY|mm|cm|dm|km|µm|nm|kg|mg|kN|Nm|kWh|MWh"
-      + "|kW|MW|Wh|kHz|MHz|Hz|kPa|MPa|GPa|Pa|bar|ml|dpi|min|ms|kB|MB|GB|TB"
-      + "|m|g|t|s|h|W|V|A|N|l)\b"
-  )
-  let mal = "(?:[ \u{00A0}\u{202F}]?[·⋅][ \u{00A0}\u{202F}]?|[ \u{00A0}\u{202F}])"
-  show regex(zahl + "[ \u{00A0}]" + einheit + "(?:" + mal + einheit + ")*"): it => (
-    it.text.replace(regex("[ \u{00A0}]"), schmalraum)
-  )
+  /// Setzt eine Einheit aufrecht, auch in kursivem Text (DIN 1301-1, 9.2).
+  /// `emph` schaltet den Schriftschnitt nur um; ob der Text gerade kursiv
+  /// steht, ergibt sich darum aus dem eingestellten Schnitt und der
+  /// Verschachtelungstiefe von `emph` zusammen.
+  let aufrecht(e) = context {
+    let gesetzt = text.style != "normal"
+    let hervorgehoben = calc.odd(kursiv-tiefe.get())
+    if gesetzt == hervorgehoben { e } else if gesetzt { text(style: "normal", e) } else { emph(e) }
+  }
+
+  // Quelltext und Formeln bleiben unberuehrt - in `raw` braucht jedes
+  // Zeichen seine feste Breite.
+  show regex(zahl + "[ \u{00A0}]" + einheit + "(?:" + mal + einheit + ")*"): it => {
+    let m = it.text.match(regex("^(" + zahl + ")[ \u{00A0}](.*)$"))
+    let wert = m.captures.at(0).replace(regex("[ \u{00A0}]"), schmalraum)
+    let zeichen = newtonmeter(m.captures.at(1).replace(regex("[ \u{00A0}]"), schmalraum))
+    im-fliesztext(it, [#wert#schmalraum#aufrecht(zeichen)], nur-de: false)
+  }
+  // "Nm" ohne Zahl davor, etwa im Tabellenkopf ("Drehmoment in Nm").
+  show regex("\b" + vorsatz + "?Nm\b[²³]?"): it => im-fliesztext(it, newtonmeter(it.text), nur-de: false)
 
   // Versalakronyme ab drei Buchstaben ("ISEM", "MBSE", "PDF/UA") stehen
   // leicht gesperrt. Versalien sind fuer das Zusammenspiel mit Gemeinen

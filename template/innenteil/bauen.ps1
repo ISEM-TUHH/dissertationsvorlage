@@ -41,6 +41,6 @@ python ../template/innenteil/tools/tuhh_pruefen.py ../build/Onlineversion/innent
 Write-Host ""
 python ../template/innenteil/tools/umbruch_pruefen.py ../build/Druckversion/innenteil.pdf
 
-# Schreibweisen nach DIN 5008, die der Satz nicht selbst richten kann
+# Schreibweisen nach DIN 5008 und DIN 1301, die der Satz nicht selbst richten kann
 Write-Host ""
-python ../template/innenteil/tools/din5008_pruefen.py
+python ../template/innenteil/tools/din_pruefen.py

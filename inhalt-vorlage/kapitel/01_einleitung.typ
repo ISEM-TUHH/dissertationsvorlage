@@ -74,7 +74,7 @@ Abkürzung so, wie sie dir aus der Feder fließt, und die Vorlage setzt den
 richtigen Abstand. Ebenso hält sie sich an die Schreibregeln der DIN 5008:
 Ein Einschub zwischen Bindestrichen - wie dieser - bekommt Halbgeviertstriche,
 und 3 + 4 = 7 oder 10 - 20 Seiten brechen nicht mitten im Ausdruck um. Was
-sie nicht selbst richten kann, meldet `din5008_pruefen.py` beim Bauen.
+sie nicht selbst richten kann, meldet `din_pruefen.py` beim Bauen.
 
 Zitierte Personen stehen in Kapitälchen: #autor[Albers] beschreibt das
 Modell der SGE, #autor[Ropohl] das systemische Denken. Der Aufruf lautet
