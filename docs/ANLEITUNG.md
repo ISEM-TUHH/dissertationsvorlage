@@ -160,35 +160,74 @@ typst watch --root .. main.typ ../build/Onlineversion/innenteil.pdf
 > Repositorium zur Wurzel. Wer in VS Code den Repositoriumsordner öffnet,
 > braucht nichts weiter: Tinymist nimmt den Arbeitsbereich als Wurzel.
 
-### 3.1 Fork und Vorlagen-Updates
+### 3.1 Eigenes Repositorium und Vorlagen-Updates
 
 Die Trennung in `inhalt/` (deine Arbeit), `inhalt-vorlage/` (das Beispiel)
-und `template/` (die Vorlage) ist dafür gemacht, dass du dieses Repositorium
-**forkst** und die Vorlage während der Schreibzeit aktuell halten kannst.
+und `template/` (die Vorlage) ist dafür gemacht, dass du die Vorlage
+während der ganzen Schreibzeit aktuell halten kannst, auch über Jahre.
 
-Nach dem Fork legst du deinen Arbeitsordner einmalig als Kopie des
-Beispiels an:
+**Anlegen.** Auf der GitHub-Seite der Vorlage **„Use this template“ →
+„Create a new repository“** wählen, als Besitzer dich selbst eintragen und
+**Private** einstellen. Bitte keinen Fork: Ein Fork dieses öffentlichen
+Repositoriums ist selbst öffentlich, lässt sich nicht auf privat umstellen
+und schlägt Pull Requests standardmäßig gegen die Vorlage vor. Dein Text
+wäre dann für alle lesbar.
+
+Danach klonen und den Arbeitsordner einmalig als Kopie des Beispiels
+anlegen:
 
 ```powershell
+git clone https://github.com/<dein-name>/<dein-repositorium>.git
+cd <dein-repositorium>
 Copy-Item -Recurse inhalt-vorlage inhalt     # macOS/Linux: cp -r inhalt-vorlage inhalt
+git add inhalt
+git commit -m "Eigener Arbeitsordner"
+git push
 ```
 
-Alle Bau- und Prüfskripte nehmen automatisch `inhalt/`, sobald es existiert
-— vorher bauen sie das Beispiel. Updates holst du dir so:
+Alle Bau- und Prüfskripte nehmen automatisch `inhalt/`, sobald es existiert;
+vorher bauen sie das Beispiel.
+
+**Aktualisieren.** Wenn die Vorlage eine neue Version hat:
 
 ```powershell
-git remote add vorlage https://github.com/ISEM-TUHH/dissertationsvorlage.git   # einmalig
-git fetch vorlage
-git merge vorlage/main
+.\template\aktualisieren.ps1                 # neueste Release-Version
+.\template\aktualisieren.ps1 -Stand v1.3.0   # eine bestimmte Version
+.\template\aktualisieren.ps1 -Stand main     # aktueller Entwicklungsstand
 ```
 
-Verbesserungen an der Vorlage betreffen nur `template/`, `inhalt-vorlage/`
-und die Doku — deinen Ordner `inhalt/` fasst kein Update je an, ein Merge
-kann also nicht mit deinen Kapiteln kollidieren. Nach dem Merge liegt in
-`inhalt-vorlage/` außerdem immer das aktuelle Beispiel zum Vergleichen.
-Konflikte kann es nur geben, wenn du selbst in `template/` etwas geändert
-hast; genau deshalb gilt: in `template/` wird nichts angepasst. Fehlt dir
-dort etwas, mach ein Issue daraus — dann bekommt es jede zukünftige Arbeit.
+Unter macOS/Linux heißt es `./template/aktualisieren.sh`, die Version steht
+dort ohne `-Stand` dahinter.
+
+Das Skript holt die Vorlage, zeigt, was sich seit deinem letzten Update
+getan hat, und ersetzt dann genau die Teile, die der Vorlage gehören:
+`template/`, `inhalt-vorlage/`, `docs/` sowie `README.md`, `LICENSE`,
+`NOTICE`, `.editorconfig`, `.gitattributes` und `.gitignore`. Deinen Ordner
+`inhalt/` fasst es nie an. Am Ende steht ein Commit „Vorlage aktualisiert
+auf …“; welcher Stand das war, merkt sich die Datei `.vorlage-stand`.
+Danach einmal bauen und durchsehen. Gefällt dir das Ergebnis nicht, nimmt
+`git revert HEAD` das Update zurück.
+
+Das Skript braucht keine gemeinsame Git-Geschichte mit der Vorlage. Es
+arbeitet deshalb mit „Use this template“ genauso wie mit einer Kopie. Es
+bricht ab, statt etwas kaputt zu machen,
+
+- wenn du ungesicherte Änderungen hast (erst committen),
+- wenn der gewünschte Stand älter ist als deiner,
+- wenn du selbst Dateien in `template/` oder den anderen Vorlagenteilen
+  geändert hast. Diese Änderungen gingen beim Update verloren. Mit
+  `-Erzwingen` (bzw. `--erzwingen`) läuft es trotzdem.
+
+Ist dein Repositorium versehentlich öffentlich, weist das Skript darauf hin,
+sofern die GitHub-CLI `gh` installiert ist.
+
+Darum gilt: In `template/` wird nichts angepasst. Fehlt dir dort etwas, mach
+ein Issue daraus. Dann bekommt es jede zukünftige Arbeit, und dein nächstes
+Update bringt es dir mit.
+
+**Kurz vor der Abgabe** lohnt es sich, auf einer Release-Version zu stehen
+und danach nicht mehr zu aktualisieren. Dann ändert sich der Satz nicht mehr
+unter deinen Händen.
 
 ---
 
