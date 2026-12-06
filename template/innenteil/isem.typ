@@ -162,6 +162,26 @@
 // Bildunterschriften stehen einen Grad kleiner als der Flieszttext.
 #let beschriftung-groesze = 9pt
 
+// Verzeichnisse (Abbildungen, Tabellen, Glossar, Formelzeichen,
+// Abkuerzungen, Literatur, eigene Veroeffentlichungen, betreute Arbeiten)
+// stehen ebenfalls einen Grad kleiner: Sie sind Nachschlageteile, keine
+// Lesetexte. Das Inhaltsverzeichnis bleibt in der Grundschrift.
+//
+// Damit das Register haelt, behaelt der kleinere Grad den Zeilenkasten der
+// Grundschrift: Oberkante 9,5 pt ueber, Unterkante 2,28 pt unter der
+// Grundlinie. So stehen die Grundlinien auf dem Raster, und alle
+// Abstaende des Rasters (raster, raster-phase) gelten unveraendert.
+#let verzeichnis-groesze = 9pt
+#let verzeichnis-satz(body) = {
+  set text(
+    size: verzeichnis-groesze,
+    top-edge: 0.95 * 10pt,
+    bottom-edge: -0.228 * 10pt,
+  )
+  set par(leading: raster-phase, spacing: raster-phase)
+  body
+}
+
 // Abstand der Kapitelueberschrift zum Kopfsteg: fuenf Rasterzeilen. Die
 // Abstaende der Ueberschriften folgen dem Raster, nicht den Word-Werten -
 // Word liegt hier einige Punkt daneben (Kapitel 4,5 pt hoeher, unter
@@ -1334,7 +1354,7 @@
   // Zitate in den Beschriftungen - Quellen stehen bei der Abbildung, nicht
   // hier.
   #im-verzeichnis.update(true)
-  #context {
+  #verzeichnis-satz(context {
     // Sicherheitsnetz fuer Beschriftungen mit rohen Zitaten oder eigenen
     // Fusznoten: beim erneuten Setzen im Verzeichnis wuerde der Notenstil
     // daraus wieder Fusznoten erzeugen. Hier werden alle unterdrueckt -
@@ -1354,7 +1374,7 @@
           ort: ort,
         )
         block(above: raster-phase, below: 0pt, width: 100%, {
-          set par(justify: false, hanging-indent: 21mm, leading: leading-em,
+          set par(justify: false, hanging-indent: 21mm, leading: raster-phase,
                   first-line-indent: 0pt)
           set text(number-width: "tabular")
           link(ort, {
@@ -1367,7 +1387,7 @@
         })
       }
     }
-  }
+  })
   #im-verzeichnis.update(false)
 ]
 
@@ -1377,7 +1397,7 @@
 /// Abbildungen stammen, sondern aus den Marken der Definitionskaesten.
 #let definitionen-page(titel: "Glossar") = [
   #front-heading(titel, verzeichnet: true)
-  #context {
+  #verzeichnis-satz(context {
     let eintraege = query(<isem-definition>)
     if eintraege.len() == 0 [
       #emph[Noch keine Definitionen.]
@@ -1385,7 +1405,7 @@
       for e in eintraege {
         let ort = e.location()
         block(above: raster-phase, below: 0pt, width: 100%, {
-          set par(justify: false, hanging-indent: 21mm, leading: leading-em,
+          set par(justify: false, hanging-indent: 21mm, leading: raster-phase,
                   first-line-indent: 0pt)
           set text(number-width: "tabular")
           link(ort, {
@@ -1398,19 +1418,19 @@
         })
       }
     }
-  }
+  })
 ]
 
 /// Abkuerzungs- oder Formelzeichenverzeichnis.
 #let acronym-page(items, titel: "Abkürzungsverzeichnis") = [
   #front-heading(titel, verzeichnet: true)
-  #table(
+  #verzeichnis-satz(table(
     columns: (28mm, 1fr),
     inset: (x: 0pt, y: 0pt),
     row-gutter: raster-phase,
     stroke: none,
     ..items.flatten(),
-  )
+  ))
 ]
 
 /// Literaturverzeichnis. Der Koerper wird uebergeben, damit der
@@ -1427,16 +1447,16 @@
 /// Adressen bestehen, die sich kaum trennen lassen. Im Blocksatz zoege ein
 /// langer DOI die Zeile davor weit auseinander.
 #let literatur-einzug = 7mm
-#let literaturliste(body) = {
+#let literaturliste(body) = verzeichnis-satz({
   set par(
     justify: false,
-    leading: leading-em,
-    spacing: leading-em,
+    leading: raster-phase,
+    spacing: raster-phase,
     first-line-indent: 0pt,
     hanging-indent: literatur-einzug,
   )
   body
-}
+})
 
 #let bibliography-page(body, titel: "Literaturverzeichnis") = [
   #front-heading(titel, verzeichnet: true)
