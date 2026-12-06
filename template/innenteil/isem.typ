@@ -162,10 +162,12 @@
 // Bildunterschriften stehen einen Grad kleiner als der Flieszttext.
 #let beschriftung-groesze = 9pt
 
-// Verzeichnisse (Abbildungen, Tabellen, Glossar, Formelzeichen,
-// Abkuerzungen, Literatur, eigene Veroeffentlichungen, betreute Arbeiten)
+// Nachspann ab dem Literaturverzeichnis: Verzeichnisse (Abbildungen, Tabellen, Glossar, Formelzeichen,
+// Abkuerzungen, Literatur, eigene Veroeffentlichungen, betreute Arbeiten),
+// KI-Erklaerung und Lebenslauf
 // stehen ebenfalls einen Grad kleiner: Sie sind Nachschlageteile, keine
-// Lesetexte. Das Inhaltsverzeichnis bleibt in der Grundschrift.
+// Lesetexte. Das Inhaltsverzeichnis und der Anhang bleiben in der
+// Grundschrift, das TUHH-Formular behaelt seinen eigenen Satz.
 //
 // Damit das Register haelt, behaelt der kleinere Grad den Zeilenkasten der
 // Grundschrift: Oberkante 9,5 pt ueber, Unterkante 2,28 pt unter der

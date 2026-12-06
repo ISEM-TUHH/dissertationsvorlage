@@ -195,7 +195,7 @@
   // ═══ Erklaerungen ══════════════════════════════════════════════════════
   if diss.mit_ki_erklaerung [
     #front-heading(t.ki_erklaerung)
-    #include inhaltspfad("/titelei/ki_erklaerung.typ")
+    #verzeichnis-satz(include inhaltspfad("/titelei/ki_erklaerung.typ"))
   ]
   // Das Formular der TUHH steht fest in der Vorlage, ohne Seitenkopf.
   if diss.mit_eidesstattliche_erklaerung {
@@ -223,7 +223,7 @@
   // bedruckte Seite; in der genehmigten Fassung optional.
   if diss.mit_lebenslauf [
     #front-heading(t.lebenslauf)
-    #include inhaltspfad("/titelei/lebenslauf.typ")
+    #verzeichnis-satz(include inhaltspfad("/titelei/lebenslauf.typ"))
   ]
 
   // Was in main.typ hinter dem show-Aufruf steht, landet hier - im
