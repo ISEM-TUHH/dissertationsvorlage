@@ -403,8 +403,11 @@ NUMMER_DAVOR = re.compile(
     r"(?:ISO|DIN|EN|IEC|VDI|VDE|ASTM|SAE|IEEE|Nr\.|Nummer|PLZ|Postfach|Tel\.|Fax"
     r"|Abschnitt|Kapitel|Kap\.|Abb\.|Tab\.|Gl\.|Anhang|Version|Vers\.)"
     r"[\s~/:A-Z0-9-]*$")
+SEITE_DAVOR = re.compile(r"\bS\.[\s~]*$")
 AUSNAHMEN = {
-    "DIN 5008, 9.4": lambda vorher: NUMMER_DAVOR.search(vorher) is not None,
+    # Nach "S." richtet die Vorlage den Bereich selbst ("S. 12-14").
+    "DIN 5008, 9.4": lambda vorher: (NUMMER_DAVOR.search(vorher) is not None
+                                     or SEITE_DAVOR.search(vorher) is not None),
     "DIN 5008, 11.2": lambda vorher: NUMMER_DAVOR.search(vorher) is not None,
     "DIN 5008, 11.4": lambda vorher: NUMMER_DAVOR.search(vorher) is not None,
 }

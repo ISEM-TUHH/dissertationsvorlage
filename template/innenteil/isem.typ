@@ -762,6 +762,27 @@
       .replace(regex("[ \u{00A0}]([0-9]{4})$"), m => "\u{00A0}" + m.captures.at(0))
   )
 
+  // Bereiche zwischen Zahlen (9.3): "S. 12--14", "S. 12 - 14" und
+  // "1990--2000" werden "S. 12 – 14" und "1990 – 2000", der Strich auf
+  // beiden Seiten geschuetzt. Das gilt auch in Fusznoten und im
+  // Literaturverzeichnis, falls ein Zitierstil Seitenbereiche eng setzt
+  // ("45–67"; der ISEM-Zitationsstil setzt sie schon nach DIN 5008).
+  // Ein Bindestrich ohne Zwischenraum zaehlt nur nach "S." als
+  // Bis-Strich - "Abb. 2-4" kann eine Nummer sein, "ISO 9001-2" und eine
+  // ISBN bleiben ohnehin, wie sie sind. Die Abkuerzung gehoert zum Muster,
+  // damit diese Regel bei gleichem Anfang gegen die Abkuerzungsregel gewinnt.
+  let bereich-zahl = "[0-9]+(?:,[0-9]+)?"
+  let abk-vor-zahl = "\b(?:S|Nr|Bd|Abb|Tab|Kap|Gl|Anh|Abs|Art|Fn|Anm)\.[ \u{00A0}\u{202F}]"
+  show regex(
+    abk-vor-zahl + bereich-zahl + "(?:[ \u{00A0}]?–[ \u{00A0}]?|[ \u{00A0}]-[ \u{00A0}])" + bereich-zahl
+      + "|\bS\.[ \u{00A0}\u{202F}]" + bereich-zahl + "-" + bereich-zahl
+      + "|\b" + bereich-zahl + "(?:[ \u{00A0}][-–][ \u{00A0}]|–)" + bereich-zahl,
+  ): it => {
+    let t = it.text.replace(regex("\.[ \u{00A0}]"), "." + schmalraum)
+    let t = t.replace(regex("[ \u{00A0}]?[-–][ \u{00A0}]?"), "\u{00A0}–\u{00A0}")
+    im-fliesztext(it, t)
+  }
+
   // Gedankenstrich, Bis-Strich, Streckenstrich und Schraegstrich mit
   // Zwischenraum (8.2, 9.3 bis 9.6). Im deutschen Text werden der
   // Bindestrich " - " und der englische Geviertstrich " — " zum
@@ -1005,6 +1026,62 @@
     )
   }
 
+  // ── Ebd. ────────────────────────────────────────────────────────────────
+  // Folgt ein Beleg unmittelbar auf denselben, steht in der Note "Ebd."
+  // (englisch "Ibid."), bei anderer Seitenangabe "Ebd., S. 14". Wie bei
+  // position="ibid" in CSL gilt das nur, wenn die vorige Note genau diesen
+  // einen Beleg enthielt. Ohne Seitenangabe nach einer mit Seitenangabe
+  // steht der volle Beleg, denn "Ebd." hiesze dieselbe Seite. Am
+  // Seitenanfang den vollen Beleg zu setzen, waere schoener, bringt den
+  // Umbruch aber nicht zur Ruhe: "Ebd." ist kuerzer als der volle Beleg und
+  // verschiebt damit den Seitenwechsel, an dem es selbst haengt.
+  //
+  // Der Zitierstil setzt "Ebd." nur, wo der Prozessor Notennummern fuehrt
+  // (first-reference-note-number: Zotero, LaTeX). Hayagriva fuehrt sie nicht
+  // und bekommt den vollen Beleg, denn es hielte gleich lautende "Ebd."
+  // verschiedener Werke fuer mehrdeutig und haengte jeder Jahreszahl einen
+  // Buchstaben an ("2024a"; typst/hayagriva#250). Darum setzt es hier die
+  // Vorlage.
+  //
+  // Erkennen laesst sich ein allein stehender Beleg an seiner Note: Sie
+  // folgt ihm in der Dokumentreihenfolge, und ihr Inhalt ist ein einzelner
+  // Verweis ins Literaturverzeichnis ("direct-link") - mehrere Belege in
+  // einer Note ergeben eine Folge. Eine schon ersetzte Note traegt das
+  // Label <isem-ebd>.
+  let einzelbeleg(c) = {
+    let noten = query(selector(footnote).after(c.location(), inclusive: false))
+    if noten.len() == 0 { return false }
+    let note = noten.first()
+    let aus-beleg = (
+      repr(note.body.func()) == "direct-link" or note.at("label", default: none) == <isem-ebd>
+    )
+    if not aus-beleg { return false }
+    let davor = query(selector(cite).before(note.location(), inclusive: false))
+    let davor = davor.filter(x => x.form == "normal")
+    davor.len() > 0 and davor.last().location() == c.location()
+  }
+  show cite: it => context {
+    let ersatz = none
+    if it.form == "normal" and einzelbeleg(it) {
+      let davor = query(selector(cite).before(it.location(), inclusive: false))
+      let davor = davor.filter(x => x.form == "normal")
+      if davor.len() > 0 {
+        let vor = davor.last()
+        // Genau eine Note dazwischen: die des vorigen Belegs.
+        let noten = query(
+          selector(footnote).after(vor.location(), inclusive: false).before(it.location(), inclusive: false),
+        )
+        if vor.key == it.key and noten.len() == 1 and einzelbeleg(vor) {
+          let wort = if text.lang == "de" { "Ebd." } else { "Ibid." }
+          if it.supplement == vor.supplement { ersatz = [#wort] } else if it.supplement != none {
+            ersatz = [#wort, #it.supplement]
+          }
+        }
+      }
+    }
+    if ersatz == none { it } else [#footnote(ersatz)<isem-ebd>]
+  }
+
   // ── Formeln ─────────────────────────────────────────────────────────────
   // Nummeriert wird nur, was ausdruecklich mit `numbered-equation` gesetzt
   // wird - abgesetzte Formeln ohne Nummer bleiben ohne.
@@ -1167,6 +1244,9 @@
     // Fusznoten: beim erneuten Setzen im Verzeichnis wuerde der Notenstil
     // daraus wieder Fusznoten erzeugen. Hier werden alle unterdrueckt -
     // die Quelle steht auf der Seite der Abbildung, nicht im Verzeichnis.
+    // Das Zitat selbst muss verschwinden: Blendet man nur die Fusznote
+    // aus, bleiben ihr Eintrag am Seitenfusz und ihre Nummer stehen.
+    show cite: it => none
     show footnote: it => none
     let eintraege = query(figure.where(kind: art)).filter(f => f.caption != none)
     if eintraege.len() == 0 [
