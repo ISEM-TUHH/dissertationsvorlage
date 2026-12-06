@@ -750,7 +750,10 @@ ein Beleg unmittelbar auf denselben, steht in der Note nur „Ebd.“ (in einer
 englischen Arbeit „Ibid.“), bei einer anderen Seite „Ebd., S. 14“. Das gilt
 nur, wenn die vorige Note genau diesen einen Beleg enthält: Nach einer
 eigenen Anmerkung oder nach einer Note mit mehreren Belegen steht wieder der
-volle Beleg, ebenso ohne Seitenangabe nach einer Note mit Seitenangabe. Seitenbereiche
+volle Beleg, ebenso ohne Seitenangabe nach einer Note mit Seitenangabe. Die
+erste Note einer Seite ist nie „Ebd.“: Steht der vorige Beleg auf einer
+früheren Seite, wiederholt die Note den vollen Beleg, damit der Bezug auf
+derselben Seite zu sehen ist. Seitenbereiche
 setzt die Vorlage nach DIN 5008 mit Halbgeviertstrich und geschützten
 Zwischenräumen, im Text wie im Literaturverzeichnis („S. 12 – 14“,
 „45 – 67“).
