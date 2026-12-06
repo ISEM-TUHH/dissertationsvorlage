@@ -156,6 +156,14 @@
 #let heading-hang = 16mm
 #let heading-tab = ("1": 8mm, "2": 8mm, "3": 10mm, "4": 10mm)
 #let heading-size = ("1": 18pt, "2": 12pt, "3": 11pt, "4": 10pt)
+// Abstaende der Ueberschriften in Rasterzeilen. Eine Ueberschrift gehoert
+// zum Text darunter, nicht zu dem darueber: oben steht mehr Luft als unten.
+// Ebene 2 und 3 haben zwei Leerzeilen davor und eine danach, Ebene 4 (wie
+// der Zwischentitel) eine davor und keine danach. `luft` ist der
+// Mindestabstand unter der Schrift, bevor auf volle Zeilen aufgerundet
+// wird - 0 pt laesst eine 10-pt-Zeile in genau eine Rasterzeile fallen.
+#let heading-vor = ("2": 2, "3": 2, "4": 1)
+#let heading-luft = ("2": 6pt, "3": 6pt, "4": 0pt)
 
 // ── Sprachabhaengige Bezeichner ───────────────────────────────────────────
 #let bezeichner-state = state("isem-bezeichner", (
@@ -270,7 +278,9 @@
   cite(schluessel)
 }
 
-#let autor(name) = text(tracking: 0.02em, smallcaps(name))
+// Kapitaelchen leicht gesperrt (0,05 em), aus demselben Grund wie die
+// Versalakronyme.
+#let autor(name) = text(tracking: 0.05em, smallcaps(name))
 
 // ═══ Kopfzeile ═════════════════════════════════════════════════════════════
 
@@ -311,7 +321,7 @@
   if oeffnet-abschnitt() {
     let zahl = counter(page).display()
     return block(width: 100%, {
-      set text(size: 8pt)
+      set text(size: 8pt, number-width: "tabular")
       set block(spacing: 0pt)
       set par(spacing: 0pt)
       if odd { align(right, zahl) } else { align(left, zahl) }
@@ -319,18 +329,28 @@
       kopf-linie()
     })
   }
-  // Druck: links das Kapitel, rechts der zuletzt begonnene Abschnitt.
-  // Online: immer das Kapitel.
+  // Druck: links das Kapitel, rechts der Abschnitt. Online: immer das
+  // Kapitel.
   let ebenen = if ist-druck and odd {
     heading.where(level: 1).or(heading.where(level: 2))
   } else {
     heading.where(level: 1)
   }
+  // Beginnt auf der Seite ein neuer Abschnitt, nennt der Kopf ihn - so
+  // haelt es der Buchsatz (LaTeX: \rightmark). Sonst gilt der zuletzt
+  // begonnene. Der Kopf steht oberhalb des Textes; eine Abfrage nur nach
+  // `before(here())` saehe den neuen Abschnitt erst auf der Folgeseite.
+  let seite = here().page()
+  let auf-seite = query(ebenen).filter(u => u.location().page() == seite)
   let vorher = query(ebenen.before(here()))
-  let titel = if vorher.len() == 0 {
+  let u = if auf-seite.len() > 0 {
+    auf-seite.first()
+  } else if vorher.len() > 0 {
+    vorher.last()
+  } else { none }
+  let titel = if u == none {
     []
   } else {
-    let u = vorher.last()
     let nummer = if u.numbering != none {
       numbering(u.numbering, ..counter(heading).at(u.location())) + h(0.7em)
     } else { [] }
@@ -339,7 +359,7 @@
   let zahl = counter(page).display()
 
   block(width: 100%, {
-    set text(size: 8pt)
+    set text(size: 8pt, number-width: "tabular")
     set block(spacing: 0pt)
     set par(spacing: 0pt, leading: leading-em)
     if odd {
@@ -359,7 +379,7 @@
   let zahl = counter(page).display()
   let rechts = if ist-druck { page-is-odd() } else { true }
   block(width: 100%, {
-    set text(size: 8pt)
+    set text(size: 8pt, number-width: "tabular")
     set block(spacing: 0pt)
     set par(spacing: 0pt)
     if rechts { align(right, zahl) } else { align(left, zahl) }
@@ -367,6 +387,31 @@
     kopf-linie()
   })
 }
+
+// ═══ Tabellen ══════════════════════════════════════════════════════════════
+//
+// Die Standardtabelle folgt den Regeln von booktabs, wie sie M. Pueschels
+// "Small Guide to Making Nice Tables" zusammenfasst: keine senkrechten
+// Linien, keine Kaesten, keine Doppellinien, nur drei waagerechte - ueber
+// dem Kopf, unter dem Kopf und unter der letzten Zeile, die aeuszeren
+// kraeftiger als die mittlere. Genug Luft um die Linien, kein Leerraum an
+// den Auszenkanten. Die erste Zeile gilt als Kopfzeile.
+//
+// Wer eigene Linien angibt (`stroke: ...`), bekommt genau diese und sonst
+// nichts - die Regeln unten greifen nur bei der Standardtabelle.
+#let tabellen-linie-stark = 0.8pt
+#let tabellen-linie-fein = 0.5pt
+/// Linien der Standardtabelle. Die Funktion zeichnet nur die Linie unter
+/// dem Kopf; die obere und die untere setzt die show-Regel in `configure`,
+/// weil Typst der Funktion nicht verraet, welche Zeile die letzte ist.
+/// Die Regel erkennt die Standardtabelle an genau dieser Funktion.
+#let tabellen-linien = (x, y) => (top: if y == 1 { tabellen-linie-fein + schwarz })
+// Tabellenzeilen sind eine Rasterzeile hoch: der Zeilenkasten plus je
+// eine halbe Phase oben und unten. Mehrzeilige Zellen laufen im
+// Zeilenschritt des Flieszttextes weiter.
+#let tabellen-innenabstand = (x: 5pt, y: raster-phase / 2)
+// Abstand zwischen den Spalten der Standardtabelle.
+#let tabellen-spaltenabstand = 1em
 
 // ═══ Grundeinrichtung ══════════════════════════════════════════════════════
 
@@ -386,6 +431,13 @@
     fill: schwarz,
     top-edge: text-top-edge,
     bottom-edge: text-bottom-edge,
+    // Proportionalziffern im Flieszttext: Cambria setzt von Haus aus
+    // Tabellenziffern, deren gleiche Breite bei "1111" Luecken reiszt.
+    // Wo Ziffern untereinander stehen - Tabellen, Verzeichnisse,
+    // Kolumnentitel -, schalten die Regeln dort auf "tabular" zurueck.
+    // Mediaevalziffern bleiben aus: sie passen nicht zu den Versalziffern
+    // der Formeln und Einheiten.
+    number-width: "proportional",
   )
   set par(
     justify: true,
@@ -394,6 +446,14 @@
     // ruecken damit um genau einen Zeilenschritt weiter.
     spacing: raster-phase,
     first-line-indent: (amount: absatz-einzug, all: false),
+    // Grenzen des Blocksatzes. Wortzwischenraeume duerfen nur maszvoll
+    // schrumpfen und wachsen; den Rest gleicht eine kaum sichtbare
+    // Aenderung der Laufweite aus. Das verteilt den Ausgleich auf mehr
+    // Stellen und vermeidet Loecher in kurzen Zeilen. Braucht Typst 0.14.
+    justification-limits: (
+      spacing: (min: 85%, max: 125%),
+      tracking: (min: -0.01em, max: 0.015em),
+    ),
   )
   // Alle Linien und Flaechen erben die Prozessfarbe. Ohne das setzte Typst
   // sie als DeviceGray, und die Trennung ueber das ICC-Profil machte daraus
@@ -405,11 +465,47 @@
   // ausdruecklich: `stroke: 0.5pt + schwarz`. tools/pruefen.py meldet, wo
   // sie fehlt.
   set line(stroke: 1pt + schwarz)
-  set table(stroke: 1pt + schwarz)
-  // Tabellenzeilen sind eine Rasterzeile hoch: der Zeilenkasten plus je
-  // eine halbe Phase oben und unten. Mehrzeilige Zellen laufen im
-  // Zeilenschritt des Flieszttextes weiter.
-  set table(inset: (x: 5pt, y: raster-phase / 2))
+  // Tabellen: siehe "Tabellen" oben. Eigene Linien brauchen die Farbe
+  // ausdruecklich (`stroke: 0.5pt + schwarz`).
+  set table(stroke: tabellen-linien, inset: tabellen-innenabstand)
+  // In Tabellen stehen Zahlen untereinander - dort gleich breite Ziffern.
+  show table: set text(number-width: "tabular")
+  // Standardtabelle: Linien und Abstaende nach booktabs. Erkannt wird sie
+  // an der Linienfunktion `tabellen-linien`; was eine Tabelle selbst
+  // angibt (Innenabstand, Ausrichtung), hat Vorrang vor diesen Regeln.
+  //
+  // Unter der Kopfzeile und ueber der ersten Datenzeile steht je eine
+  // halbe Rasterzeile mehr; zusammen ist das eine volle, die Datenzeilen
+  // bleiben also im Raster. Ohne die Zugabe stiessen die Unterlaengen des
+  // Kopfes an die Linie. Seitlich steht der Spaltenabstand nur zwischen
+  // den Spalten, nicht an den Auszenkanten - die Linien enden buendig mit
+  // dem Text. Ohne eigene Ausrichtung stehen die Zellen linksbuendig ("im
+  // Zweifel links"); sonst erbten sie die Mitte der umgebenden `figure`.
+  // Zahlen gehoeren rechtsbuendig - das legt die Tabelle selbst fest, etwa
+  // mit `align: (left, right, right)`.
+  show table.where(stroke: tabellen-linien): set table(
+    align: left,
+    inset: (x, y) => (
+      left: if x == 0 { 0pt } else { tabellen-spaltenabstand },
+      right: 0pt,
+      top: raster-phase / 2 + if y == 1 { raster / 2 } else { 0pt },
+      bottom: raster-phase / 2 + if y == 0 { raster / 2 } else { 0pt },
+    ),
+  )
+  // Die obere und die untere Linie zeichnet ein Rahmen um die Tabelle,
+  // um 2 bzw. 3 pt nach auszen versetzt, in die freie Rasterzeile ueber
+  // und unter der Tabelle. Das gibt ihnen Luft, ohne die Hoehe zu aendern.
+  // Die Tabelle selbst bleibt unangetastet - fuer PDF/UA darf keine
+  // zweite Tabelle in ihr entstehen.
+  show table.where(stroke: tabellen-linien): it => layout(groesze => {
+    let breite = measure(it, width: groesze.width).width
+    let linie = line(length: breite, stroke: tabellen-linie-stark + schwarz)
+    block(width: breite, {
+      it
+      place(top + left, dy: -2pt, linie)
+      place(bottom + left, dy: 3pt, linie)
+    })
+  })
 
   // ── Schmale geschuetzte Leerzeichen ─────────────────────────────────────
   // Mehrgliedrige Abkuerzungen. Die laengste Form steht zuerst, damit
@@ -420,11 +516,29 @@
       + "|n\.\s?Chr|v\.\s?Chr|i\.\s?A|m\.\s?E)\.",
   ): it => mit-schmalraum(it.text)
 
-  // Einzelne Abkuerzung vor dem, worauf sie sich bezieht.
+  // Einzelne Abkuerzung vor einer Zahl: "S. 12", "Abb. 2.1", "Bd. II",
+  // "Anh. A". Zahl und Abkuerzung bilden eine Einheit wie Zahl und Einheit
+  // und stehen darum mit Schmalraum. Die Zahl (oder roemische Ziffer,
+  // oder der Anhangbuchstabe) gehoert zum Muster, weil Typsts regex keinen
+  // Blick nach vorn kennt; sie wird unveraendert wieder ausgegeben.
   show regex(
-    "\b(?:Nr|Bd|Abb|Tab|Kap|Gl|Anh|Hrsg|Prof|Dipl|vgl|ca|ggf|evtl|Art|Abs"
-      + "|Aufl|Jh|St|Zt)\.[ \u{00A0}]",
-  ): it => it.text.trim() + schmalraum
+    "\b(?:S|Nr|Bd|Abb|Tab|Kap|Gl|Anh|Abs|Art|Aufl|Fn|Anm|Jh)\.[ \u{00A0}]"
+      + "(?:[0-9]|[IVXLC]+\b|[A-Z]\b)",
+  ): it => it.text.replace(regex("[ \u{00A0}]"), schmalraum)
+  // "19. Jh." - die Zahl steht hier vor der Abkuerzung.
+  show regex("[0-9]\.[ \u{00A0}]Jh\."): it => (
+    it.text.replace(regex("[ \u{00A0}]"), schmalraum)
+  )
+
+  // Einzelne Abkuerzung vor einem Wort: "vgl. Abschnitt", "Prof. Dr.",
+  // "ca. 15 %". Hier steht ein voller, aber geschuetzter Wortzwischenraum -
+  // ein Schmalraum liesze "Prof.Dr." zusammenkleben. Der geschuetzte
+  // Zwischenraum dehnt sich im Blocksatz wie jeder andere. Abkuerzungen wie
+  // "ggf.", "evtl." oder "z. Zt." duerfen am Zeilenende stehen und bleiben
+  // darum ungeschuetzt; "St." ist mehrdeutig (Sankt, Stueck).
+  show regex("\b(?:vgl|Vgl|ca|Prof|Dipl|Dr|Hrsg)\.[ \u{00A0}]"): it => (
+    it.text.trim() + "\u{00A0}"
+  )
 
   // Zahl und Einheitenzeichen. Ohne Wortgrenze am Ende, sonst greift die
   // Regel bei "15 %," nicht - hinter dem Prozentzeichen steht kein Buchstabe.
@@ -434,11 +548,34 @@
 
   // Zahl und Einheit in Buchstaben. Bewusst ohne mehrdeutige Kuerzel wie
   // "a" (Jahr) oder "d" (Tag), die auch Woerter sein koennen.
-  show regex(
-    "[0-9][ \u{00A0}](?:EUR|mm|cm|dm|km|µm|nm|kg|mg|kN|Nm|kWh|MWh"
+  //
+  // Ein Produkt von Einheiten steht mit Zwischenraum oder Malpunkt
+  // ("12 N m", "12 N·m", "5 kW · h"), nie eng - "Nm" liest sich sonst wie
+  // Nanometer. Das Muster nimmt solche Produkte als Ganzes; jeder
+  // Zwischenraum darin wird ein Schmalraum, damit "N" und "m" nicht auf
+  // zwei Zeilen fallen.
+  let einheit = (
+    "(?:EUR|mm|cm|dm|km|µm|nm|kg|mg|kN|Nm|kWh|MWh"
       + "|kW|MW|Wh|kHz|MHz|Hz|kPa|MPa|GPa|Pa|bar|ml|dpi|min|ms|kB|MB|GB|TB"
-      + "|m|g|t|s|h|W|V|A|N|l)\b",
-  ): it => it.text.replace(regex("[ \u{00A0}]"), schmalraum)
+      + "|m|g|t|s|h|W|V|A|N|l)\b"
+  )
+  let mal = "(?:[ \u{00A0}\u{202F}]?[·⋅][ \u{00A0}\u{202F}]?|[ \u{00A0}\u{202F}])"
+  show regex("[0-9][ \u{00A0}]" + einheit + "(?:" + mal + einheit + ")*"): it => (
+    it.text.replace(regex("[ \u{00A0}]"), schmalraum)
+  )
+
+  // Versalakronyme ab drei Buchstaben ("ISEM", "MBSE", "PDF/UA") stehen
+  // leicht gesperrt. Versalien sind fuer das Zusammenspiel mit Gemeinen
+  // gezeichnet und stehen untereinander zu eng; 0,05 em gleicht das aus,
+  // ohne dass die Sperrung auffaellt. Ausgenommen ist, was schon eine
+  // eigene Laufweite hat (der Schmutztitel sperrt weiter), und Text in
+  // anderer Schrift - Quelltext in `raw` behaelt seine festen Breiten.
+  show regex("\b[A-ZÄÖÜ]{3,}\b"): it => context {
+    let schrift = lower(repr(text.font))
+    if text.tracking == 0pt and schrift.contains(lower(body-font)) and not schrift.contains("math") {
+      text(tracking: 0.05em, it)
+    } else { it }
+  }
 
   // Paragrafenzeichen und Datumsangaben.
   show regex("§§?[ \u{00A0}]"): it => it.text.trim() + schmalraum
@@ -529,15 +666,31 @@
       }
     })
     if groesze == 18pt { v(kapitel-abstand-oben, weak: false) }
-    raster-block(vor: 0, luft: 6pt, sticky: true, auf-grundlinie(groesze, koerper))
+    // Unter dem Kapiteltitel stehen zwei Leerzeilen: eine im Block, eine als
+    // Abstand `nach`. Folgt gleich eine Ueberschrift der Ebene 2, fallen
+    // dieser Abstand und ihr Vorlauf zusammen (der groeszere gewinnt) - sie
+    // steht dann genau eine Zeile tiefer als ein Absatz an derselben Stelle.
+    let ist-kapitel = groesze == 18pt
+    raster-block(
+      vor: 0,
+      nach: if ist-kapitel { 1 } else { 0 },
+      luft: if ist-kapitel { 0pt } else { 6pt },
+      sticky: true,
+      auf-grundlinie(groesze, koerper),
+    )
   }
 
   show heading.where(level: 2).or(heading.where(level: 3)).or(heading.where(level: 4)): it => {
     let stufe = calc.min(it.level, 4)
     let groesze = heading-size.at(str(stufe), default: 10pt)
-    // Eine Rasterzeile Vorlauf, der Rest wird auf volle Zeilen aufgerundet;
-    // `sticky` haelt die Ueberschrift beim folgenden Text.
-    raster-block(vor: 1, luft: 6pt, sticky: true, auf-grundlinie(groesze,
+    // Vorlauf und Luft nach `heading-vor` und `heading-luft`, der Rest wird
+    // auf volle Zeilen aufgerundet; `sticky` haelt die Ueberschrift beim
+    // folgenden Text.
+    raster-block(
+      vor: heading-vor.at(str(stufe)),
+      luft: heading-luft.at(str(stufe)),
+      sticky: true,
+      auf-grundlinie(groesze,
       text(font: display-font, size: groesze, weight: "bold", {
         if it.numbering != none {
           nummeriert(
@@ -549,7 +702,8 @@
           set par(justify: false, hanging-indent: heading-hang, first-line-indent: 0pt)
           it.body
         }
-      })))
+      })),
+    )
   }
 
   // ── Abbildungen und Tabellen ────────────────────────────────────────────
@@ -594,12 +748,14 @@
     if it.position == top { auf-raster(auf-grundlinie(beschriftung-groesze, inhalt)) } else { inhalt }
   }
 
-  // Verweise auf Abbildungen und Tabellen erscheinen fett in Petrol,
-  // Verweise auf Kapitel und Abschnitte bleiben schwarz.
+  // Verweise auf Abbildungen und Tabellen erscheinen am Bildschirm in
+  // Petrol, im Druck schwarz (link-color) - nie fett: ein fetter Verweis
+  // zieht das Auge aus dem Satz und macht die Seite fleckig. Verweise auf
+  // Kapitel und Abschnitte bleiben schwarz.
   show ref: it => {
     let el = it.element
     if el != none and el.func() == figure {
-      text(fill: label-color, weight: "bold", it)
+      text(fill: link-color, it)
     } else {
       it
     }
@@ -611,15 +767,39 @@
     // Eintrag daran.
     separator: pad(bottom: 3.5pt, line(length: 2in, stroke: 0.5pt + accent)),
     clearance: 16pt,
-    gap: 0pt,
-    // Die Referenz setzt hinter die Ziffer nur einen schmalen Zwischenraum,
-    // keinen haengenden Einzug.
-    indent: 4pt,
+    // Von Note zu Note derselbe Zeilenschritt wie innerhalb einer Note:
+    // der Durchschuss der Notenschrift. Mit `gap: 0pt` rueckten zwei Noten
+    // enger zusammen als die Zeilen einer Note - die Grenze zwischen ihnen
+    // erschiene als Stauchung. Eine eigene Leerzeile braucht es nicht, der
+    // haengende Einzug setzt jede Note ab.
+    gap: (zeilenabstand - zeilenkasten) * 9pt,
+    // Die Ziffer steht im Einzug, siehe unten.
+    indent: 0pt,
   )
-  show footnote.entry: it => {
+  // Haengender Einzug: die Ziffer steht rechtsbuendig im Einzug, der Text
+  // der Note beginnt in allen Zeilen an derselben Kante. So hebt sich jede
+  // Note vom Rand ab, und mehrzeilige Noten lesen sich als Block. (Die
+  // Referenz setzt die Folgezeilen an den Rand.) 1,2 em fassen auch
+  // dreistellige Ziffern, die bei einem Notenstil schnell erreicht sind.
+  //
+  // Die Ziffer selbst setzt Typst; sie traegt das Sprungziel des Verweises
+  // im Text und bleibt darum unangetastet. Davor steht nur so viel
+  // Leerraum, wie bis zur Kante fehlt. Der Einzug muss unmittelbar am
+  // Absatz stehen - eine set-Regel erreicht den Eintrag nicht.
+  // In absoluter Groesze, weil `context` den Grad des Flieszttextes sieht.
+  let noten-einzug = 1.2 * 9pt // 1,2 em der Notenschrift
+  show footnote.entry: it => context {
     set text(size: 9pt)
-    set par(justify: false, leading: leading-em, spacing: 0pt, hanging-indent: 0pt)
-    it
+    let ziffer = numbering(it.note.numbering, ..counter(footnote).at(it.note.location()))
+    let breite = measure(text(size: 9pt, super(ziffer))).width
+    par(
+      justify: false,
+      leading: leading-em,
+      spacing: 0pt,
+      first-line-indent: 0pt,
+      hanging-indent: noten-einzug,
+      [#h(calc.max(0pt, noten-einzug - breite))#it],
+    )
   }
 
   // ── Formeln ─────────────────────────────────────────────────────────────
@@ -677,6 +857,28 @@
 // Alter Name, damit bestehende Dateien weiter uebersetzen.
 #let chapter = kapitel
 
+/// Punktfuehrer zwischen Eintrag und Seitenzahl in den Verzeichnissen.
+///
+/// Die Punkte stehen mit Abstand (`gap`), damit die Linie hell bleibt und
+/// nicht als graue Kette wirkt, und immer in normaler Staerke - auch in
+/// fetten Zeilen. Sie schlieszen rechtsbuendig ab; weil die Seitenzahl
+/// rechts in einem Kasten fester Mindestbreite steht (`seitenzahl-kasten`),
+/// enden alle Punktreihen an derselben Stelle und stehen damit in Spalten
+/// untereinander - wie die Fuehrungspunkte eines Tabulators.
+#let punktfuehrer() = box(width: 1fr, inset: (x: 0.4em), {
+  set align(right)
+  text(weight: "regular", repeat(gap: 0.4em, justify: false, [.]))
+})
+
+/// Seitenzahl im Verzeichnis: rechtsbuendig in einem Kasten, der mindestens
+/// drei (fette) Tabellenziffern breit ist, oder `breite`, wenn das mehr
+/// ist. Das Inhaltsverzeichnis gibt dort die breiteste roemische Zahl
+/// einer Gruppe an, damit auch deren Punktreihen untereinander stehen.
+#let seitenzahl-kasten(seite, breite: 0pt) = context {
+  let mindest = measure(text(weight: "bold", number-width: "tabular", "000")).width
+  box(width: calc.max(mindest, breite, measure(seite).width), align(right, seite))
+}
+
 /// Inhaltsverzeichnis im Zuschnitt der Referenz: Ebene 1 fett, Punktlinie,
 /// Seitenzahl rechtsbuendig. Es fuehrt sich nicht selbst auf
 /// (verzeichnet: false), bleibt aber als PDF-Lesezeichen erhalten.
@@ -684,16 +886,40 @@
   #front-heading(titel, verzeichnet: false)
   #context {
     let eintraege = query(selector(heading)).filter(it => it.outlined and it.level <= 3)
-    // Auch das Verzeichnis steht auf dem Raster: jede Zeile ein Schritt,
-    // vor einem Kapitel zusaetzlich eine leere Zeile.
+    // Auch das Verzeichnis steht auf dem Raster: jede Zeile ein Schritt.
+    // Eine leere Zeile steht nur vor einer neuen Gruppe - vor jedem
+    // Kapitel, vor dem Nachspann und vor dem Anhang. Literatur- und
+    // Verzeichnisteile ohne Unterpunkte bilden zusammen eine Gruppe und
+    // stehen ohne Leerzeilen untereinander; erst eine Leerzeile vor jedem
+    // einzelnen risse die Liste in lauter Inseln.
     set par(leading: leading-em, first-line-indent: 0pt)
+    set text(number-width: "tabular")
     let einzug = (
-      "1": (nummer: 0mm, text: 5mm, oben: raster + raster-phase),
-      "2": (nummer: 5mm, text: 12mm, oben: raster-phase),
-      "3": (nummer: 12mm, text: 21mm, oben: raster-phase),
+      "1": (nummer: 0mm, text: 5mm),
+      "2": (nummer: 5mm, text: 12mm),
+      "3": (nummer: 12mm, text: 21mm),
     )
+    let gruppe(e) = if anhang-modus.at(e.location()) {
+      "anhang"
+    } else if e.numbering != none {
+      "kapitel"
+    } else { "nachspann" }
+    // Breiteste Seitenzahl je Gruppe, fett gemessen wie in Ebene 1.
+    let breiten = (:)
     for e in eintraege {
+      let g = gruppe(e)
+      let b = measure(strong(seitenzahl-bei(e.location()))).width
+      breiten.insert(g, calc.max(breiten.at(g, default: 0pt), b))
+    }
+    for (i, e) in eintraege.enumerate() {
       let s = einzug.at(str(e.level))
+      let vorige = if i > 0 { eintraege.at(i - 1) } else { none }
+      let leerzeile = e.level == 1 and (
+        vorige == none
+          or vorige.level > 1
+          or gruppe(e) == "kapitel"
+          or gruppe(e) != gruppe(vorige)
+      )
       let nummer = if e.numbering != none {
         numbering(e.numbering, ..counter(heading).at(e.location()))
       } else { none }
@@ -712,12 +938,12 @@
             box(width: s.text - s.nummer, nummer)
           }
           e.body
-          box(width: 1fr, inset: (x: 0.4em), repeat(justify: false, [.]))
-          [#seite]
+          punktfuehrer()
+          seitenzahl-kasten(seite, breite: breiten.at(gruppe(e)))
         },
       ))
       block(
-        above: s.oben,
+        above: if leerzeile { raster + raster-phase } else { raster-phase },
         below: 0pt,
         width: 100%,
         link(e.location(), if e.level == 1 { strong(zeile) } else { zeile }),
@@ -753,12 +979,13 @@
         block(above: raster-phase, below: 0pt, width: 100%, {
           set par(justify: false, hanging-indent: 21mm, leading: leading-em,
                   first-line-indent: 0pt)
+          set text(number-width: "tabular")
           link(ort, {
             text(fill: label-color, weight: "bold")[#kind-name #nummer]
             h(0.45em)
             e.caption.body
-            box(width: 1fr, inset: (x: 0.4em), repeat(justify: false, [.]))
-            seitenzahl-bei(ort)
+            punktfuehrer()
+            seitenzahl-kasten(seitenzahl-bei(ort))
           })
         })
       }
@@ -783,12 +1010,13 @@
         block(above: raster-phase, below: 0pt, width: 100%, {
           set par(justify: false, hanging-indent: 21mm, leading: leading-em,
                   first-line-indent: 0pt)
+          set text(number-width: "tabular")
           link(ort, {
             text(fill: label-color, weight: "bold")[Definition #e.value.nummer]
             h(0.45em)
             e.value.titel
-            box(width: 1fr, inset: (x: 0.4em), repeat(justify: false, [.]))
-            seitenzahl-bei(ort)
+            punktfuehrer()
+            seitenzahl-kasten(seitenzahl-bei(ort))
           })
         })
       }
@@ -811,16 +1039,20 @@
 /// Literaturverzeichnis. Der Koerper wird uebergeben, damit der
 /// `bibliography()`-Aufruf in main.typ stehen bleibt - Typst loest den Pfad
 /// relativ zur aufrufenden Datei auf.
-/// Satz einer Literaturliste: Blocksatz im Raster des Flieszttextes, ohne
+/// Satz einer Literaturliste: Flattersatz im Raster des Flieszttextes, ohne
 /// Abstand zwischen den Eintraegen - sie trennt der haengende Einzug von
 /// 7 mm (Word: 11,7 pt Zeilenschritt und 3 pt Abstand). Autor und
 /// Jahr stehen fett - im Literaturverzeichnis setzt das der Zitierstil, in
 /// den Listen der eigenen Veroeffentlichungen und betreuten Arbeiten der
 /// Eintrag selbst (`*Mustermann, M. (2025).*`).
+///
+/// Flattersatz, weil Literaturangaben aus Namen, Titeln, Nummern und
+/// Adressen bestehen, die sich kaum trennen lassen. Im Blocksatz zoege ein
+/// langer DOI die Zeile davor weit auseinander.
 #let literatur-einzug = 7mm
 #let literaturliste(body) = {
   set par(
-    justify: true,
+    justify: false,
     leading: leading-em,
     spacing: leading-em,
     first-line-indent: 0pt,
@@ -900,7 +1132,10 @@
 /// Gliederung gehoeren. Eine echte Ueberschrift waere hier falsch: sie
 /// risse eine Luecke in die Ebenenfolge, und PDF/UA verlangt eine
 /// lueckenlose Hierarchie ("skipped from heading level 2 to 4").
-#let zwischentitel(body) = raster-block(vor: 1, luft: 4pt, sticky: true, {
+///
+/// Eine Leerzeile davor, keine danach: der Zwischentitel steht unmittelbar
+/// ueber dem Absatz, den er einleitet.
+#let zwischentitel(body) = raster-block(vor: 1, luft: 0pt, sticky: true, {
   set par(justify: false, first-line-indent: 0pt)
   text(font: display-font, size: 10pt, weight: "bold", body)
 })

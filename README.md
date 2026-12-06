@@ -99,7 +99,7 @@ Vorlage unter `template/`.
 
 | | wofür | woher |
 |---|---|---|
-| **Typst** ab 0.13 | der Satz selbst | `winget install Typst.Typst` |
+| **Typst** ab 0.14 | der Satz selbst | `winget install Typst.Typst` |
 | **Python** ab 3.10 | Prüfskripte und Druckdateien | [python.org](https://www.python.org) |
 | **Ghostscript** | CMYK-Wandlung des Innenteils | [ghostscript.com](https://www.ghostscript.com) |
 | **Cambria** | die Schrift der Reihe | liegt jedem Windows und jedem Office bei |

@@ -381,10 +381,13 @@ Der Innenteil ist als Buch gesetzt, nicht als Bericht:
 
 **Registerhaltigkeit.** Der Fließtext steht auf einem Raster von 12,9 pt, auch
 Abbildungen, Formeln, Kästen und Überschriften belegen volle Rasterzeilen.
-Die Kapitelüberschrift steht fünf Rasterzeilen unter dem Kopfsteg, vor einer
-Abschnittsüberschrift bleibt eine Rasterzeile frei; die erste Grundlinie
-jeder Überschrift liegt auf dem Raster. Tabellenzeilen sind eine Rasterzeile
-hoch, die Beschriftung über einer Tabelle steht ebenfalls im Raster.
+Die Kapitelüberschrift steht fünf Rasterzeilen unter dem Kopfsteg. Vor einer
+Abschnittsüberschrift der Ebenen 2 und 3 bleiben zwei Rasterzeilen frei,
+danach eine; vor Ebene 4 und dem Zwischentitel bleibt eine frei, danach
+keine. Eine Überschrift gehört so sichtbar zum Text darunter. Die erste
+Grundlinie jeder Überschrift liegt auf dem Raster. Tabellenzeilen sind eine
+Rasterzeile hoch, zwischen Kopf und erster Datenzeile steht eine Zeile mehr;
+die Beschriftung über einer Tabelle steht ebenfalls im Raster.
 Literaturverzeichnis und die Listen danach laufen im Zeilenschritt des
 Fließtextes, ohne Abstand zwischen den Einträgen. Gegenüber der
 Word-Referenz liegen die Abstände damit einige Punkt anders; dafür stehen
@@ -419,10 +422,13 @@ Zwei Dinge nimmt die Vorlage dem Schreiben ab:
 
 **Schmale geschützte Leerzeichen.** „z.B." und „z. B." werden beide zu
 „z. B." mit einem schmalen geschützten Leerzeichen (U+202F). Dasselbe gilt
-für „u. a.", „d. h.", „i. d. R.", für „Abb. 3", „Kap. 2", „Nr. 5",
-„Prof. Dr.", für „§ 6", für Zahl und Einheit („15 %", „230 V", „12,5 kg")
-und für Datumsangaben („1. Januar 2026"). Die Teile fallen damit nie auf
-zwei Zeilen, und der Abstand ist schmaler als ein Wortzwischenraum.
+für „u. a.", „d. h.", „i. d. R.", für Abkürzungen vor einer Zahl („S. 12",
+„Abb. 3", „Kap. 2", „Nr. 5", „Bd. II", „Anh. A"), für „§ 6", für Zahl und
+Einheit („15 %", „230 V", „12,5 kg") und für Datumsangaben
+(„1. Januar 2026"). Die Teile fallen damit nie auf zwei Zeilen, und der
+Abstand ist schmaler als ein Wortzwischenraum. Vor einem Wort („vgl. Kapitel
+2", „Prof. Dr.", „ca. 15 %") steht dagegen ein voller geschützter
+Wortzwischenraum: zusammengehalten, aber nicht zusammengedrängt.
 
 **Kapitälchen für zitierte Personen.** Die Referenz setzt Autornamen im
 Fließtext in Versalien. Typografisch richtig sind Kapitälchen, und Cambria
@@ -463,7 +469,7 @@ Fehlt er, bricht der Bau mit einer Meldung ab, die die Stelle nennt:
 #figure(abbildung("aufbau.png", alt: "Versuchsstand mit …"),
         caption: [Aufbau des Versuchsstands.])
 
-#numbered-equation($ E = m c^2 $, alt: "E ist gleich m mal c hoch zwei")
+#numbered-equation($ E = m dot c^2 $, alt: "E ist gleich m mal c hoch zwei")
 ```
 
 ### 5.4 Abbildungen, Tabellen und Formeln
@@ -480,18 +486,40 @@ die Nummer kapitelweise gezählt, Abbildungen **unterhalb**, Tabellen
 ) <abb-aufbau>
 
 #figure(
-  table(columns: (1fr, 1fr), [*Merkmal*], [*Wert*], [Masse], [12 kg]),
+  table(
+    columns: 2,
+    align: (left, right),
+    table.header([Merkmal], [Wert]),
+    [Masse in kg], [12,4],
+    [Länge in mm], [240],
+  ),
   caption: [Kenngrößen des Prüflings.],
 ) <tab-kenngroessen>
 
-#numbered-equation($ E = m c^2 $) <gl-energie>
+#numbered-equation($ E = m dot c^2 $) <gl-energie>
 ```
+
+**Tabellen** setzt die Vorlage nach den Regeln des Buchsatzes (booktabs):
+eine kräftige Linie über dem Kopf, eine feine darunter und eine kräftige
+unter der letzten Zeile — keine senkrechten Linien, keine Kästen. Die erste
+Zeile ist der Kopf. Text steht links, Zahlen stehen rechts
+(`align: (left, right)`), die Einheit gehört in den Kopf oder an die
+Zeilenbezeichnung, nicht in jede Zelle. Wer eigene Linien braucht, gibt
+`stroke:` an und bekommt dann genau diese; für einen gestuften Kopf zieht
+`table.hline(start: 1, end: 3, stroke: 0.5pt + schwarz)` eine Teillinie.
 
 Verwiesen wird mit `@abb-aufbau`; Typst schreibt „Abbildung 2.1" und hält die
 Nummer beim Verschieben aktuell. `abbildung(name)` sucht die Datei in
 `inhalt/abbildungen/`, skaliert das Bild auf Satzbreite und begrenzt die
 Höhe, damit es nicht über den Satzspiegel läuft. Abgesetzte Formeln ohne
 `numbered-equation` bleiben ohne Nummer.
+
+**Malzeichen.** Typst setzt nebeneinanderstehende Größen in einer Formel eng
+(`$m c^2$` ergibt „mc²“) — das Leerzeichen im Quelltext trennt nur die
+Buchstaben. Ein Produkt bekommt einen Malpunkt (`$m dot c^2$`, „m · c²“) oder
+einen schmalen Zwischenraum (`$m thin c^2$`); die Vorlage nutzt durchgehend
+den Malpunkt. Dasselbe gilt für Einheiten im Fließtext: „12 N m“ oder
+„12 N·m“, nie „12 Nm“ — die Vorlage hält solche Produkte zusammen.
 
 **Übernommene Abbildungen brauchen eine Quellenangabe** (das verlangt auch
 der TUHH-Leitfaden). Sie gehört mit `#bildquelle(<schlüssel>)` in die

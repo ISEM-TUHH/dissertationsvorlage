@@ -2,7 +2,7 @@
 #     pip install -r requirements.txt
 #
 # Nicht über pip zu bekommen und getrennt zu installieren:
-#   Typst        ab 0.13    winget install Typst.Typst
+#   Typst        ab 0.14    winget install Typst.Typst
 #   Ghostscript  ab 10.0    https://www.ghostscript.com  (CMYK-Wandlung)
 #   Cambria                 liegt Windows und Office bei (Schrift der Reihe)
 

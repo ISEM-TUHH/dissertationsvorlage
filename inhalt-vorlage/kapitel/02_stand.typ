@@ -47,24 +47,20 @@ entstünde eine Fußnote in der Fußnote.#footnote[So sieht das aus:
 
 Eine nummerierte Gleichung wird kapitelweise gezählt:
 
-#numbered-equation($ E = m c^2 $, alt: "E ist gleich m mal c hoch zwei") <gl-beispiel>
+#numbered-equation($ E = m dot c^2 $, alt: "E ist gleich m mal c hoch zwei") <gl-beispiel>
 
 Tabellen werden dagegen #emph[oberhalb] beschriftet:
 
 #figure(
+  // Linien und Abstände setzt die Vorlage: drei waagerechte Linien, keine
+  // senkrechten. Text steht links, Zahlen rechts; die Einheit gehört in
+  // den Kopf, nicht in jede Zelle.
   table(
-    columns: (1fr, 1fr, 1fr),
-    align: left,
-    inset: (x: 0pt, y: raster-phase / 2),
-    // Farbe ausdruecklich: `0.5pt` allein waere DeviceGray und wuerde im
-    // Druck zu vierfarbigem Schwarz - siehe src/isem.typ.
-    stroke: (x, y) => (
-      top: if y <= 1 { 0.5pt + schwarz } else { none },
-      bottom: if y == 2 { 0.5pt + schwarz } else { none },
-    ),
-    table.header([*Merkmal*], [*Ausprägung A*], [*Ausprägung B*]),
-    [Erstes], [Wert], [Wert],
-    [Zweites], [Wert], [Wert],
+    columns: 3,
+    align: (left, right, right),
+    table.header([Merkmal], [Ausprägung A], [Ausprägung B]),
+    [Masse in kg], [12,4], [9,8],
+    [Länge in mm], [240], [1185],
   ),
   caption: [Platzhalter für eine Tabelle.],
 ) <tab-beispiel>

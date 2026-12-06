@@ -7,10 +7,10 @@
 
 #import "/template/innenteil/isem.typ": raster, raster-phase
 
-// Erst die Seite wechseln: sonst beginnt der Leerblock noch auf der Seite
-// davor und wird umbrochen - das Motto säße dann zu hoch. Der Leerraum
-// steht in einem Block, weil Typst ein bloßes #v() am Seitenanfang verwirft.
-#pagebreak(weak: true)
+// Die Vorlage stellt Motto und Widmung je auf eine eigene rechte Seite,
+// ohne Kolumnentitel und Seitenzahl - hier steht darum kein Seitenwechsel.
+// Der Leerraum steht in einem Block, weil Typst ein bloßes #v() am
+// Seitenanfang verwirft.
 
 #block(height: 12 * raster, width: 100%, spacing: 0pt)[]
 
@@ -19,4 +19,3 @@
 #v(2 * raster - raster-phase)
 
 #align(center)[#text(size: 9pt)[Quelle des Zitats]]
-#pagebreak()
