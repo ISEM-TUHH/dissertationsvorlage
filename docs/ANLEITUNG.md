@@ -484,7 +484,7 @@ setzt die Vorlage es so, wie DIN 1301-1 es verlangt:
 | 9.2 | `90 °`, `45 ′`, `20 °C` | „90°“ und „45′“ ohne Zwischenraum, „20 °C“ mit |
 | 9.2 | `_bei 12 kg Last_` | die Einheit aufrecht, auch in kursivem Text |
 | 9.3, 9.5 | `12 N · m`, `50 km/h`, `3 W/m²` | die zusammengesetzte Einheit als Ganzes zusammengehalten |
-| 9.4 (Hausregel) | `12 Nm`, `3 kNm` | „12 N m“, „3 kN m“ |
+| 9.4 (Hausregel) | `12 Nm`, `5 kWh`, `2 VA`, `3 mAh`, `5 mPas` | „12 N m“, „5 kW h“, „2 V A“, „3 mA h“, „5 mPa s“ |
 
 Erkannt werden die Einheiten des SI mit ihren Vorsätzen von f bis T, die
 neben dem SI zugelassenen wie min, h, l, t, bar, eV und ha sowie die
@@ -494,12 +494,16 @@ d (Tag), b und u sowie C, F, S, T, H und B ohne Vorsatz – sonst würde aus
 „Teil 2 C“ eine Ladung. Hinter diesen Zeichen setzt du den schmalen
 Zwischenraum selbst: `5#schmalraum;d`.
 
-**Newtonmeter.** DIN 1301-1 erlaubt für das Produkt aus Newton und Meter
-„N m“, „N·m“ und auch „Nm“ (9.4). Die Vorlage weicht hier bewusst ab und
-schreibt das Produkt immer getrennt, wie jedes andere Produkt von Einheiten
-(9.3): Aus `12 Nm` wird „12 N m“ mit schmalem Zwischenraum, `12 N·m` bleibt
-stehen. Bei „Nm²“ und „Nm³“ greift sie nicht ein, weil „Nm³“ meist den
-Normkubikmeter meint; ist das Produkt gemeint, schreib selbst `N m²`.
+**Produkte von Einheiten.** DIN 1301-1 erlaubt für ein Produkt den
+Malpunkt („N·m“), den Zwischenraum („N m“) und auch die enge Schreibung
+(„Nm“, „kWh“; 9.4). Die Vorlage weicht hier bewusst ab und trennt jedes
+Produkt: Aus `12 Nm` wird „12 N m“, aus `5 kWh` „5 kW h“, jeweils mit
+schmalem Zwischenraum; `12 N·m` bleibt stehen. Eng geschrieben erkennt sie
+Produkte aus zwei Einheiten, deren erste nach einer Person benannt ist
+(N, W, V, A, J, Pa, Ω …) und deren zweite m, s oder h ist, dazu „VA“ und
+„kgm²“. Längere Ketten wie „Nms“ sind mehrdeutig (N·ms oder N·m·s?) und
+bleiben stehen, ebenso „Nm³“, das meist den Normkubikmeter meint. Dort
+schreibst du das Produkt selbst getrennt: `N m s`.
 
 **Eingabe.** Die Hochzahlen ² und ³ tippst du mit AltGr+2 und AltGr+3, das µ
 mit AltGr+M. Für einen negativen Exponenten ist der Schrägstrich meist
@@ -667,7 +671,8 @@ Höhe, damit es nicht über den Satzspiegel läuft. Abgesetzte Formeln ohne
 Buchstaben. Ein Produkt bekommt einen Malpunkt (`$m dot c^2$`, „m · c²“) oder
 einen schmalen Zwischenraum (`$m thin c^2$`); die Vorlage nutzt durchgehend
 den Malpunkt. Dasselbe gilt für Einheiten im Fließtext: „12 N m“ oder
-„12 N·m“; aus `12 Nm` macht die Vorlage „12 N m“ (siehe 5.3).
+„12 N·m“; aus `12 Nm` macht die Vorlage „12 N m“, aus `5 kWh` „5 kW h“
+(siehe 5.3).
 
 **Übernommene Abbildungen brauchen eine Quellenangabe** (das verlangt auch
 der TUHH-Leitfaden). Sie gehört mit `#bildquelle(<schlüssel>)` in die

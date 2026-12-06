@@ -649,35 +649,52 @@
   }
 
   // Einheiten, die einen Vorsatz tragen koennen, und solche, die (auch)
-  // allein erkannt werden. "Wh" steht vor "W", "Nm" vor "N", damit die
-  // laengere Form zuerst greift.
+  // allein erkannt werden. Mehrbuchstabige Zeichen stehen vorn, damit "Pa"
+  // nicht als "P" und "a" gelesen wird.
   let vorsatz = "[TGMkhdcmµμnpf]"
   let mit-vorsatz = (
-    "(?:mol|cd|Hz|Pa|Wb|lm|lx|Bq|Gy|Sv|kat|bar|eV|rad|sr|Wh|var|tex|bit"
-      + "|Nm|m|g|s|A|K|N|J|W|V|C|F|S|T|H|Ω|Ω|l|L|t|B)"
+    "(?:mol|cd|Hz|Pa|Wb|lm|lx|Bq|Gy|Sv|kat|bar|eV|rad|sr|var|tex|bit"
+      + "|m|g|s|A|K|N|J|W|V|C|F|S|T|H|Ω|Ω|l|L|t|B)"
   )
   let allein = (
     "(?:EUR|USD|CHF|GBP|JPY|dpi|min|ha|mmHg|dpt|Np|phon|sone"
-      + "|mol|cd|Hz|Pa|Wb|lm|lx|Bq|Gy|Sv|kat|bar|eV|rad|sr|Wh|var|tex|bit"
-      + "|Nm|Ω|Ω|m|g|s|h|t|l|L|A|K|N|J|W|V)"
+      + "|mol|cd|Hz|Pa|Wb|lm|lx|Bq|Gy|Sv|kat|bar|eV|rad|sr|var|tex|bit"
+      + "|Ω|Ω|m|g|s|h|t|l|L|A|K|N|J|W|V)"
   )
+  let hoch = "(?:[²³]|⁻[¹²³])"
+
+  // Ein Produkt von Einheiten steht mit Malpunkt oder Zwischenraum
+  // ("N·m", "N m"; DIN 1301-1, 9.3). DIN 1301-1 (9.4) liesze auch die
+  // enge Schreibung zu ("Nm", "kWh"); die Vorlage trennt jedes Produkt
+  // trotzdem mit einem Schmalraum, damit es sich wie ein Produkt liest:
+  // "Nm" wird "N m", "kWh" wird "kW h", "VA" wird "V A".
+  //
+  // Eng geschrieben erkannt werden Produkte aus zwei Einheiten, deren erste
+  // nach einer Person benannt ist (N, W, V, A, J, Pa, Ω ...) und deren
+  // zweite m (mit Vorsatz), s oder h ist, dazu "VA" und "kgm". Laengere
+  // Ketten wie "Nms" sind mehrdeutig (N·ms oder N·m·s?) und bleiben, wie
+  // sie sind, ebenso Woerter wie "St" oder "sm" (Seemeile), "Km" und "Kg"
+  // (falsch geschriebene Einheiten, die das Pruefskript meldet) und "Nm³"
+  // (Normkubikmeter).
+  let faktor-eins = (
+    "(?:" + vorsatz + "?(?:Hz|Pa|Wb|Bq|Gy|Sv|N|J|W|V|A|Ω|Ω)|" + vorsatz + "(?:C|F|S|T|H))"
+  )
+  let produkt = "(?:" + faktor-eins + "(?:" + vorsatz + "?m|s|h)|" + vorsatz + "?VA|kgm)"
+  let produkt-trennen(t) = t.replace(regex("\b" + produkt + "\b" + hoch + "?"), m => {
+    if m.text.match(regex("^" + vorsatz + "?Nm[²³]$")) != none { m.text } else {
+      let teile = m.text.match(regex("^(" + faktor-eins + "|" + vorsatz + "?V|kg)(.*)$"))
+      teile.captures.at(0) + schmalraum + teile.captures.at(1)
+    }
+  })
+
   // Hochgestellte Exponenten stehen hinter der Wortgrenze, weil "²" kein
   // Buchstabe ist: "m²", "s⁻¹".
   let einheit = (
-    "(?:" + vorsatz + mit-vorsatz + "|" + allein + ")\b(?:[²³]|⁻[¹²³])?"
+    "(?:" + produkt + "|" + vorsatz + mit-vorsatz + "|" + allein + ")\b" + hoch + "?"
   )
   // Produkte stehen mit Malpunkt oder Zwischenraum ("N·m", "N m",
   // DIN 1301-1, 9.3), Quotienten mit Schraegstrich ("km/h", 9.5).
   let mal = "(?:[ \u{00A0}\u{202F}]?[·⋅][ \u{00A0}\u{202F}]?|[ \u{00A0}\u{202F}]|/)"
-
-  // Das Newtonmeter steht als "N m" mit Schmalraum oder als "N·m", nie
-  // eng als "Nm". DIN 1301-1 (9.4) liesze "Nm" zu; die Vorlage setzt es
-  // trotzdem getrennt, damit sich das Produkt wie jedes andere liest.
-  // "Nm²" und "Nm³" (Normkubikmeter) bleiben, wie sie sind.
-  let newtonmeter(t) = t.replace(
-    regex("(" + vorsatz + "?N)m\b([²³]?)"),
-    m => if m.captures.at(1) == "" { m.captures.at(0) + schmalraum + "m" } else { m.text },
-  )
 
   /// Setzt eine Einheit aufrecht, auch in kursivem Text (DIN 1301-1, 9.2).
   /// `emph` schaltet den Schriftschnitt nur um; ob der Text gerade kursiv
@@ -694,11 +711,15 @@
   show regex(zahl + "[ \u{00A0}]" + einheit + "(?:" + mal + einheit + ")*"): it => {
     let m = it.text.match(regex("^(" + zahl + ")[ \u{00A0}](.*)$"))
     let wert = m.captures.at(0).replace(regex("[ \u{00A0}]"), schmalraum)
-    let zeichen = newtonmeter(m.captures.at(1).replace(regex("[ \u{00A0}]"), schmalraum))
+    let zeichen = produkt-trennen(m.captures.at(1).replace(regex("[ \u{00A0}]"), schmalraum))
     im-fliesztext(it, [#wert#schmalraum#aufrecht(zeichen)], nur-de: false)
   }
-  // "Nm" ohne Zahl davor, etwa im Tabellenkopf ("Drehmoment in Nm").
-  show regex("\b" + vorsatz + "?Nm\b[²³]?"): it => im-fliesztext(it, newtonmeter(it.text), nur-de: false)
+  // Eindeutige Produkte auch ohne Zahl davor, etwa im Tabellenkopf
+  // ("Drehmoment in Nm", "Energie in kWh"). Ohne Zahl nur diese, weil
+  // "Ah" oder "As" sonst auch als Wort getroffen wuerden.
+  show regex(
+    "\b(?:" + vorsatz + "?N(?:m|mm|cm)|" + vorsatz + "?Wh|[kMG]VA|[mk]Ah|mPas)\b" + hoch + "?",
+  ): it => im-fliesztext(it, produkt-trennen(it.text), nur-de: false)
 
   // Versalakronyme ab drei Buchstaben ("ISEM", "MBSE", "PDF/UA") stehen
   // leicht gesperrt. Versalien sind fuer das Zusammenspiel mit Gemeinen
