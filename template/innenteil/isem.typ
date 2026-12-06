@@ -136,6 +136,11 @@
 #let raster = 12.9pt
 #let raster-phase = (zeilenabstand - zeilenkasten) * 10pt // 1,12 pt
 
+// Leerzeile vor dem Satz, der eine Liste einleitet: `#vor-liste` in einer
+// eigenen Zeile vor diesen Satz setzen. Einleitungssatz und Liste stehen so
+// als ein Block im Text.
+#let vor-liste = v(raster, weak: true)
+
 // Erstzeileneinzug statt Absatzabstand: der klassische deutsche Buchsatz.
 // Nach Ueberschriften, Abbildungen und Aufzaehlungen entfaellt er, weil dort
 // schon der Umbruch den neuen Absatz anzeigt.
@@ -881,10 +886,12 @@
     spacing: raster-phase,
     numbering: (..n) => text(fill: accent, numbering("1.", ..n.pos())),
   )
-  // Vor und nach einer Liste steht eine Leerzeile; raster-phase haelt die
-  // Liste dabei auf dem Grundlinienraster.
-  show list: set block(above: raster + raster-phase, below: raster + raster-phase)
-  show enum: set block(above: raster + raster-phase, below: raster + raster-phase)
+  // Eine Liste haengt an ihrem Einleitungssatz: davor kein Abstand, danach
+  // eine Leerzeile. Die Leerzeile vor dem Einleitungssatz setzt
+  // `vor-liste` (bei `raster`), denn der Satz selbst ist ein gewoehnlicher
+  // Absatz. raster-phase haelt alles auf dem Grundlinienraster.
+  show list: set block(above: raster-phase, below: raster + raster-phase)
+  show enum: set block(above: raster-phase, below: raster + raster-phase)
 
   // ── Ueberschriften ──────────────────────────────────────────────────────
   // Ebene 1 wird von `kapitel()` gesetzt und ist hier nur verborgen
