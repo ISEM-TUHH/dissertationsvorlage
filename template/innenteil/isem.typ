@@ -765,8 +765,9 @@
   // Bereiche zwischen Zahlen (9.3): "S. 12--14", "S. 12 - 14" und
   // "1990--2000" werden "S. 12 – 14" und "1990 – 2000", der Strich auf
   // beiden Seiten geschuetzt. Das gilt auch in Fusznoten und im
-  // Literaturverzeichnis, wo der Zitierstil Seitenbereiche eng setzt
-  // ("45–67"). Ein Bindestrich ohne Zwischenraum zaehlt nur nach "S." als
+  // Literaturverzeichnis, falls ein Zitierstil Seitenbereiche eng setzt
+  // ("45–67"; der ISEM-Zitationsstil setzt sie schon nach DIN 5008).
+  // Ein Bindestrich ohne Zwischenraum zaehlt nur nach "S." als
   // Bis-Strich - "Abb. 2-4" kann eine Nummer sein, "ISO 9001-2" und eine
   // ISBN bleiben ohnehin, wie sie sind. Die Abkuerzung gehoert zum Muster,
   // damit diese Regel bei gleichem Anfang gegen die Abkuerzungsregel gewinnt.
@@ -1035,9 +1036,12 @@
   // Umbruch aber nicht zur Ruhe: "Ebd." ist kuerzer als der volle Beleg und
   // verschiebt damit den Seitenwechsel, an dem es selbst haengt.
   //
-  // Nicht im Zitierstil, weil Hayagriva gleich lautende "Ebd." verschiedener
-  // Werke fuer mehrdeutig haelt und dann jeder Jahreszahl einen Buchstaben
-  // anhaengt ("2024a"; typst/hayagriva#250).
+  // Der Zitierstil setzt "Ebd." nur, wo der Prozessor Notennummern fuehrt
+  // (first-reference-note-number: Zotero, LaTeX). Hayagriva fuehrt sie nicht
+  // und bekommt den vollen Beleg, denn es hielte gleich lautende "Ebd."
+  // verschiedener Werke fuer mehrdeutig und haengte jeder Jahreszahl einen
+  // Buchstaben an ("2024a"; typst/hayagriva#250). Darum setzt es hier die
+  // Vorlage.
   //
   // Erkennen laesst sich ein allein stehender Beleg an seiner Note: Sie
   // folgt ihm in der Dokumentreihenfolge, und ihr Inhalt ist ein einzelner

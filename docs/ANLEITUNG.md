@@ -699,8 +699,18 @@ nur als Bild vorliegen, setzt `formelbild("pfad", alt: "…")`.
 ## 6. Literatur und Zotero
 
 Die Vorlage zitiert nach dem **ISEM-Zitationsstil**
-(`template/ISEM-Zitationsstil.csl`, identisch mit dem Zotero-Stil
-„TUHH-ISEM"). Die Quellen stehen in `inhalt/literatur.bib`.
+(`template/ISEM-Zitationsstil.csl`). Es ist dieselbe Datei wie der
+Zotero-Stil „TUHH-ISEM“ für Word und LaTeX
+([Dokumentation](https://isem-tuhh.de/abschlussarbeiten/infoseite/zitationsstil/)).
+„Ebd.“ setzt in Typst die Vorlage selbst (siehe unten). Die Quellen stehen in
+`inhalt/literatur.bib`.
+
+Normen und Richtlinien stehen unter ihrer Nummer: „VDI 2221 Blatt 1, 2019,
+S. 5“, im Literaturverzeichnis „**VDI 2221 Blatt 1 (2019).** *Titel*.
+Beuth.“ Lege sie in Zotero als Eintragstyp *Norm* an und trage ins Feld
+*Nummer* die vollständige Nummer mit Kürzel und ohne Ausgabejahr ein, etwa
+„VDI 2221 Blatt 1“ oder „DIN EN ISO 9001“. Steht dort nur „2221 Blatt 1“,
+erscheint auch nur das.
 
 ### 6.1 Zotero mit der Vorlage verbinden
 
