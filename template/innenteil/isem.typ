@@ -1175,6 +1175,16 @@
     let davor = davor.filter(x => x.form == "normal")
     davor.len() > 0 and davor.last().location() == c.location()
   }
+  // Die Seite zaehlt, auf der eine Note unten gedruckt steht, nicht die
+  // ihres Belegs im Text: Steht ein Beleg in der letzten Zeile einer Seite
+  // und passt seine Note dort nicht mehr hin, wandert die Note auf die
+  // Folgeseite, der Beleg bleibt. Dafuer traegt jeder Noteneintrag eine
+  // Marke mit der Stelle seiner Note.
+  show footnote.entry: it => [#metadata(it.note.location())<isem-notenseite>#it]
+  let notenseite(note) = {
+    let marke = query(<isem-notenseite>).filter(m => m.value == note.location())
+    if marke.len() > 0 { marke.first().location().page() } else { note.location().page() }
+  }
   show cite: it => context {
     let ersatz = none
     if it.form == "normal" and einzelbeleg(it) {
@@ -1186,8 +1196,12 @@
         let noten = query(
           selector(footnote).after(vor.location(), inclusive: false).before(it.location(), inclusive: false),
         )
-        // Und dieselbe Seite: am Seitenanfang nie "Ebd.".
-        let gleiche-seite = vor.location().page() == here().page()
+        // Und dieselbe Seite: am Seitenanfang nie "Ebd.". Verglichen werden
+        // die Seiten, auf denen beide Noten gedruckt stehen.
+        let eigene = query(selector(footnote).after(it.location(), inclusive: false))
+        let gleiche-seite = (
+          noten.len() == 1 and eigene.len() > 0 and notenseite(noten.first()) == notenseite(eigene.first())
+        )
         if vor.key == it.key and noten.len() == 1 and gleiche-seite and einzelbeleg(vor) {
           let wort = if text.lang == "de" { "Ebd." } else { "Ibid." }
           if it.supplement == vor.supplement { ersatz = [#wort] } else if it.supplement != none {
