@@ -68,5 +68,7 @@ Tabellen werden dagegen #emph[oberhalb] beschriftet:
 #lorem(65)
 
 Platzhaltertext mit mehreren Literaturverweisen @beispiel2024 @beispiel2023.
+Wird eine solche Fußnote länger als zwei Zeilen, beginnt jede weitere Quelle
+auf einer neuen Zeile @beispiel2024[S. 12–14 mit Abb. 3.2 bis 3.4 und Tab. 3.1] @beispiel2023[S. 47 und Tab. 2 sowie Anhang B] @beispiel2022[S. 101; 233].
 
 #lorem(70)
