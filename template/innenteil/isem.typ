@@ -1097,10 +1097,14 @@
   // (englisch "Ibid."), bei anderer Seitenangabe "Ebd., S. 14". Wie bei
   // position="ibid" in CSL gilt das nur, wenn die vorige Note genau diesen
   // einen Beleg enthielt. Ohne Seitenangabe nach einer mit Seitenangabe
-  // steht der volle Beleg, denn "Ebd." hiesze dieselbe Seite. Am
-  // Seitenanfang den vollen Beleg zu setzen, waere schoener, bringt den
-  // Umbruch aber nicht zur Ruhe: "Ebd." ist kuerzer als der volle Beleg und
-  // verschiebt damit den Seitenwechsel, an dem es selbst haengt.
+  // steht der volle Beleg, denn "Ebd." hiesze dieselbe Seite.
+  //
+  // Steht der vorige Beleg auf einer anderen Seite, steht ebenfalls der
+  // volle Beleg: Die erste Note einer Seite ist nie "Ebd.", denn der Leser
+  // saehe den Bezug nicht. Das haengt am Umbruch, den die Note selbst
+  // mitbestimmt, laeuft aber nicht im Kreis: Der volle Beleg ist laenger
+  // und haelt die Note auf der neuen Seite, "Ebd." ist kuerzer und haelt
+  // sie auf der alten. Beide Zustaende tragen sich selbst.
   //
   // Der Zitierstil setzt "Ebd." nur, wo der Prozessor Notennummern fuehrt
   // (first-reference-note-number: Zotero, LaTeX). Hayagriva fuehrt sie nicht
@@ -1137,7 +1141,9 @@
         let noten = query(
           selector(footnote).after(vor.location(), inclusive: false).before(it.location(), inclusive: false),
         )
-        if vor.key == it.key and noten.len() == 1 and einzelbeleg(vor) {
+        // Und dieselbe Seite: am Seitenanfang nie "Ebd.".
+        let gleiche-seite = vor.location().page() == here().page()
+        if vor.key == it.key and noten.len() == 1 and gleiche-seite and einzelbeleg(vor) {
           let wort = if text.lang == "de" { "Ebd." } else { "Ibid." }
           if it.supplement == vor.supplement { ersatz = [#wort] } else if it.supplement != none {
             ersatz = [#wort, #it.supplement]
