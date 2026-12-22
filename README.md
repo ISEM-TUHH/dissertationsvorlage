@@ -10,13 +10,16 @@ Aus einer Quelle entstehen vier Fassungen:
 | Druckfassung | `build/Druckversion/innenteil.pdf` + `umschlag.pdf` | an die Druckerei |
 | Onlinefassung | `build/Onlineversion/dissertation.pdf` | zum Lesen und Verschicken |
 | Archivfassung | `build/Archivversion/innenteil.pdf` | für TORE und die DNB |
-| Gutachterfassung | `build/Gutachterversion/dissertation.pdf` | DIN A4, für den Promotionsausschuss (`.\template\gutachten.ps1`) |
+| Gutachterfassung | `build/Gutachterversion/dissertation.pdf` + `Anlagen/` | DIN A4, für den Promotionsausschuss |
 
 | Kapitelanfang und Folgeseite | Umschlag |
 |---|---|
 | ![Zwei Seiten aus dem Satz](docs/vorschau-satz.png) | ![Titelseite des Umschlags](docs/vorschau-umschlag.png) |
 
-Beides stammt aus dem Demoband, den `.\template\bauen.ps1` erzeugt. Er liegt auch
+Die ersten drei baut `.\template\bauen.ps1`, die Gutachterfassung
+`.\template\gutachten.ps1`.
+
+Beide Bilder stammen aus dem Demoband, den `bauen.ps1` erzeugt. Er liegt auch
 fertig bei den [Releases](../../releases) — ein Klick statt einer
 Installation.
 
@@ -96,11 +99,33 @@ Vorlage unter `template/`.
 
 ---
 
+## Zum Einreichen
+
+```powershell
+.\template\gutachten.ps1      # unter macOS/Linux: ./template/gutachten.sh
+```
+
+In `inhalt/` stellst du dafür nichts um. Das Skript lässt weg, was beim
+Einreichen nicht zulässig ist (Vorworte, Danksagung, Impressum …), und setzt
+Deckblatt, Kurzfassung und Lebenslauf nach den Vorgaben der TUHH. Dazu baut es
+die separaten Anlagen zum Antrag: Kurzfassung, Abstract für die Bibliothek,
+eigene Publikationen und eingeflossene studentische Arbeiten. Die
+eidesstattliche Erklärung legst du auf dem Formblatt der TUHH selbst bei.
+
+Offene Stellen markierst du beim Schreiben mit `#todo[...]`. Jeder Bau listet
+auf, was davon noch übrig ist, zusammen mit vergessenen Platzhaltern, Lücken im
+Lebenslauf und unvollständigen Literaturangaben.
+
+Welche Teile in welche Fassung gehören, zeigt die Tabelle in der
+[Anleitung](docs/ANLEITUNG.md#41-die-wichtigste-variable-fassung).
+
+---
+
 ## Was du brauchst
 
 | | wofür | woher |
 |---|---|---|
-| **Typst** ab 0.14 | der Satz selbst | `winget install Typst.Typst` |
+| **Typst** ab 0.14, besser 0.15 | der Satz selbst; ab 0.15 findet die Abgabeprüfung auch `#todo[...]` | `winget install Typst.Typst` |
 | **Python** ab 3.10 | Prüfskripte und Druckdateien | [python.org](https://www.python.org) |
 | **Ghostscript** | CMYK-Wandlung des Innenteils | [ghostscript.com](https://www.ghostscript.com) |
 | **Cambria** | die Schrift der Reihe | liegt jedem Windows und jedem Office bei |
@@ -144,7 +169,7 @@ Installation über Zotero bis zur Übergabe an die Druckerei.
 
 - **Registerhaltiger Satz.** Alle Zeilen liegen auf einem Raster von 12,9 pt,
   Vorder- und Rückseite eines Blattes stehen auf gleicher Höhe.
-- **Gespiegelte Stege im Druck** (Bund 14 mm, außen 15 mm), symmetrisch am
+- **Gespiegelte Stege im Druck** (Bund 18 mm, außen 11 mm), symmetrisch am
   Bildschirm.
 - **Druckfertige Dateien**: Beschnittzugabe, TrimBox, CMYK, Schwarz nur im
   K-Kanal, eingebettete Ausgabebedingung, Seitenzahl durch vier teilbar.
@@ -185,6 +210,7 @@ Die Werkzeuge, mit denen eine bereits gedruckte Arbeit in die Reihe
 übernommen wird (Textabdeckung, Fußnotenabgleich, Zitatkontrolle …), liegen
 nicht in der Vorlage, sondern beim Belegexemplar: im Repository von Band 000.
 Für eine neu geschriebene Dissertation braucht es sie nicht.
+
 ### Umbruch beheben, ohne den Text zu ändern
 
 Zwei Werkzeuge beheben Umbruchprobleme selbst, **ohne den Text zu ändern** —
@@ -212,6 +238,7 @@ inhalt/          ← deine Arbeit (deine Kopie von inhalt-vorlage/)
   anhang/          deine Anhänge
   titelei/         Vorwort, Danksagung, Kurzfassung, Abstract …
   abbildungen/     deine Bilddateien
+  anlagen/         Texte für die separaten Anlagen zum Antrag
 inhalt-vorlage/  ← das Beispiel der Vorlage. Wird per git merge aktualisiert.
 template/        ← die Vorlage. Wird per git merge aktualisiert.
   innenteil/       der Satz: Satzspiegel, Raster, Verzeichnisse, Deckblätter
