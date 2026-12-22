@@ -21,6 +21,10 @@
   //                  Pflichtrueckseite, Vorwort/Danksagung/Widmung erlaubt,
   //                  Lebenslauf optional.
   //
+  // Fuer die Gutachterfassung musst du hier nichts umstellen:
+  // ..\template\gutachten.ps1 baut sie aus denselben Angaben in DIN A4 und
+  // laesst weg, was dort nicht hineingehoert.
+  //
   // Die Vorlage prueft beim Kompilieren, dass die Bestandteile zur Fassung
   // passen, und bricht mit einer Meldung ab, wenn nicht.
   fassung: "genehmigt",
@@ -51,6 +55,9 @@
   //   genehmigte Fassung:   Jahr der VEROEFFENTLICHUNG, nicht das Jahr der
   //                         muendlichen Pruefung
   jahr: 2026,
+  // Jahr der Einreichung, nur fuer template/gutachten.ps1.
+  // none = dasselbe Jahr wie oben.
+  jahr_einreichung: none,
 
   // Nur auf dem Deckblatt der eingereichten Fassung, dort verlangt.
   // Genderform konkret: "Betreuer" oder "Betreuerin".
@@ -69,7 +76,8 @@
   // true = wird gesetzt. Was in der gewaehlten Fassung unzulaessig ist,
   // fuehrt beim Kompilieren zu einer Fehlermeldung.
   // ── vorn, in dieser Reihenfolge ─────────────────────────────────────
-  mit_herausgebervorwort: true, // Vorwort des Reihenherausgebers zum Band
+  mit_herausgebervorwort: true, // nur genehmigte Fassung; Vorwort des
+  //                              Reihenherausgebers zum Band
   mit_vorwort: true, // nur genehmigte Fassung; hier gehören die
   //                              Vorabveröffentlichungen hin
   mit_danksagung: true, // nur genehmigte Fassung
@@ -88,8 +96,9 @@
   mit_abkuerzungen: true,
   mit_glossar: true, // Verzeichnis der Definitionen
   mit_ki_erklaerung: true, // Erklärung zur Nutzung generativer KI
-  mit_eidesstattliche_erklaerung: true, // Formular der TUHH, steht fest
-  //                              in der Vorlage
+  mit_eidesstattliche_erklaerung: true, // nur genehmigte Fassung; beim
+  //                              Einreichen ist das Formblatt der TUHH eine
+  //                              separate Anlage zum Antrag
   // (danach folgt der Anhang, falls main.typ einen enthält)
   mit_lebenslauf: false, // eingereichte Fassung: Pflicht, letzte Seite
 

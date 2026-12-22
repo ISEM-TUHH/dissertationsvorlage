@@ -2,6 +2,10 @@
 """Prueft die gesetzte Dissertation gegen die formalen TUHH-Anforderungen.
 
     python tools/tuhh_pruefen.py ../build/Onlineversion/dissertation.pdf
+    python tools/tuhh_pruefen.py ../build/Gutachterversion/dissertation.pdf eingereicht
+
+Das zweite Argument nennt die Fassung, wenn sie beim Bauen mit
+`--input fassung=...` gewaehlt wurde; sonst gilt die aus angaben.typ.
 
 Grundlage
     Promotionsordnung TUHH §§ 6 Abs. 2 und 16
@@ -45,7 +49,13 @@ def feld(name, default=None):
     return w
 
 
-fassung = feld("fassung")
+gutachten_a4 = len(sys.argv) > 2 and sys.argv[2] == "eingereicht"
+fassung = sys.argv[2] if len(sys.argv) > 2 else feld("fassung")
+if fassung not in ("eingereicht", "genehmigt"):
+    sys.exit("Fassung muss eingereicht oder genehmigt sein, ist aber: %s" % fassung)
+jahr = feld("jahr")
+if gutachten_a4 and isinstance(feld("jahr_einreichung"), int):
+    jahr = feld("jahr_einreichung")
 befunde = []
 
 
@@ -76,7 +86,7 @@ seite2 = d[erste + 1].get_text() if d.page_count > erste + 1 else ""
 volltext = "\n".join(s.get_text() for s in d)
 
 print("Prüfung: %s" % pdf)
-print("Fassung laut angaben.typ: %s" % fassung)
+print("Fassung: %s" % fassung)
 print("Deckblatt auf Seite %d\n" % (erste + 1))
 
 # ── Deckblatt ────────────────────────────────────────────────────────────
@@ -86,7 +96,9 @@ if fassung == "eingereicht":
            "Vorlage 2a")
     pruefe("vorgelegte Dissertation" in seite1,
            'Deckblatt nennt die Fassung "vorgelegte Dissertation"', "Vorlage 2a")
-    pruefe(feld("betreuung", "") .split(":")[-1].strip()[:12] in seite1,
+    # Der Satz schuetzt den Zwischenraum in "Prof. Dr."
+    pruefe(feld("betreuung", "") .split(":")[-1].strip()[:12]
+           in re.sub("[\u00a0\u202f]", " ", seite1),
            "Betreuung ist auf dem Deckblatt genannt", "Vorlage 2a")
 else:
     pruefe("Vom Promotionsausschuss" in seite1,
@@ -115,7 +127,7 @@ pruefe(re.search(r"\(Monografie\)|\(kumulativ\)", seite1) is not None,
 pruefe("(in)" not in seite1 and "(In)" not in seite1,
        "keine Klammer-Genderformen auf dem Deckblatt - Form ist aufgelöst",
        "Leitfaden: Genderformen konkret auflösen")
-pruefe(str(feld("jahr")) in seite1,
+pruefe(str(jahr) in seite1,
        "Jahreszahl steht auf dem Deckblatt (%s)" % (
            "Jahr der Einreichung" if fassung == "eingereicht"
            else "Jahr der Veröffentlichung, nicht der mündlichen Prüfung"),
@@ -129,20 +141,39 @@ if "," not in ort:
 
 # ── Vorspann je Fassung ──────────────────────────────────────────────────
 if fassung == "eingereicht":
-    pruefe(not feld("mit_vorwort"), "kein Vorwort", "Leitfaden: kein persönlicher Vorspann")
-    pruefe(not feld("mit_danksagung"), "keine Danksagung", "Leitfaden")
-    pruefe(not feld("mit_widmung"), "keine Widmung", "Leitfaden")
-    pruefe(feld("mit_zusammenfassung"), "Zusammenfassung enthalten", "PromO § 6 Abs. 2")
-    pruefe(feld("mit_lebenslauf"), "Lebenslauf enthalten", "PromO § 6 Abs. 2, Muster 1d_b")
+    # Geprueft wird die fertige Datei, nicht der Schalter in angaben.typ: Die
+    # Gutachterfassung schaltet die Teile beim Bauen selbst um.
+    teile = [(e[1].strip().lower(), e[2]) for e in d.get_toc() if e[0] == 1]
+    titel = [t for t, _ in teile]
+
+    def kein(namen, text, quellenangabe):
+        pruefe(not any(n in titel for n in namen), text, quellenangabe)
+
+    pruefe(erste == 0, "Deckblatt ist die erste Seite (kein Schmutztitel)", "Vorlage 2a")
+    kein(("vorwort des herausgebers", "editor's preface", "editor’s preface",
+          "vorwort zum band", "preface to this volume"),
+         "kein Vorwort", "Eröffnungshinweise, Leitfaden")
+    kein(("danksagung", "acknowledgements"), "keine Danksagung", "PromO § 6 Abs. 2")
+    kein(("eidesstattliche erklärung", "declaration on oath"),
+         "eidesstattliche Erklärung nicht eingebunden (separate Anlage)", "Eröffnungshinweise")
+    # Im englischen Band heiszt die Zusammenfassung "Abstract", die deutsche
+    # daneben "Kurzfassung" (bezeichner.typ).
+    pruefe(("kurzfassung" if feld("sprache") == "de" else "abstract") in titel,
+           "Zusammenfassung in der Sprache der Arbeit enthalten", "Eröffnungshinweise")
+    pruefe(bool(titel) and titel[-1] in ("lebenslauf", "curriculum vitae"),
+           "Lebenslauf enthalten, als letzter Teil", "PromO § 6 Abs. 2, Muster 1d_b")
+    if not gutachten_a4:
+        pruefe(not feld("mit_widmung"), "keine Widmung", "Eröffnungshinweise")
 else:
     pruefe(True, "Vorwort, Danksagung und Widmung sind zulässig", "PromO § 16")
 
 # ── Layout ───────────────────────────────────────────────────────────────
 mm = 72.0 / 25.4
 formate = {(round(p.rect.width / mm), round(p.rect.height / mm)) for p in d}
-pruefe(formate == {(148, 210)} or formate == {(154, 216)},
+erlaubte = [{(210, 297)}] if gutachten_a4 else [{(148, 210)}, {(154, 216)}]
+pruefe(formate in erlaubte,
        "einheitliches Seitenformat %s" % ", ".join("%dx%d mm" % f for f in sorted(formate)),
-       "Leitfaden: Lesbarkeit auch bei A5-Druck")
+       "Vorgabe des Instituts" if gutachten_a4 else "Leitfaden: Lesbarkeit auch bei A5-Druck")
 
 toc = d.get_toc()
 pruefe(len(toc) > 0, "PDF enthält Lesezeichen (%d)" % len(toc), "Lesbarkeit der PDF-Fassung")
@@ -165,7 +196,9 @@ pruefe(not einzelkinder,
 schriften = set()
 for s in d:
     for f in s.get_fonts(full=True):
-        schriften.add((f[3], f[1] != "n/a"))
+        # Type3-Schriften (farbige Emojis) stehen immer in der Datei, PyMuPDF
+        # nennt fuer sie aber keinen Dateityp.
+        schriften.add((f[3], f[1] != "n/a" or f[2] == "Type3"))
 pruefe(all(e for _, e in schriften),
        "alle Schriften eingebettet (%d)" % len(schriften), "Druckfähigkeit")
 
@@ -204,7 +237,14 @@ Nicht maschinell prüfbar - bleibt menschliche Aufgabe:
     DOI entweder überall oder nirgends, Online-Quellen mit Abrufdatum
   - Kennzeichnung von Textrecycling, Hinweis im Vorwort
   - Dauerhafte Verfügbarkeit verlinkter Materialien
-  - Digitale Vorprüfung beim Prüfungsamt VOR dem Druck (neu seit 08/2026)""")
+""".rstrip())
+if fassung == "eingereicht":
+    print("""  - Lebenslauf beginnt mit der Grundschule (Muster 1d_b)
+  - Separate Anlagen zum Antrag: eidesstattliche Erklärung (Formblatt, zwei
+    Seiten), Kurzfassung auf einer Seite DIN A4, Abstract deutsch/englisch,
+    eigene Publikationen, eingeflossene studentische Arbeiten""")
+else:
+    print("  - Digitale Vorprüfung beim Prüfungsamt VOR dem Druck (neu seit 08/2026)")
 
 print("\nErgebnis: %s" % ("alle prüfbaren Punkte erfüllt" if fehler == 0
                           else "%d Punkt(e) nicht erfüllt" % fehler))

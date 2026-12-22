@@ -3,13 +3,14 @@
 Satzvorlage für die Reihe **Forschungsberichte des ISEM** — Institut für Smarte
 Entwicklung und Maschinenelemente, Technische Universität Hamburg.
 
-Aus einer Quelle entstehen drei Dateien:
+Aus einer Quelle entstehen vier Fassungen:
 
 | Was | Datei | wofür |
 |---|---|---|
 | Druckfassung | `build/Druckversion/innenteil.pdf` + `umschlag.pdf` | an die Druckerei |
 | Onlinefassung | `build/Onlineversion/dissertation.pdf` | zum Lesen und Verschicken |
 | Archivfassung | `build/Archivversion/innenteil.pdf` | für TORE und die DNB |
+| Gutachterfassung | `build/Gutachterversion/dissertation.pdf` | DIN A4, für den Promotionsausschuss (`.\template\gutachten.ps1`) |
 
 | Kapitelanfang und Folgeseite | Umschlag |
 |---|---|
@@ -120,12 +121,12 @@ Im Alltag brauchst du zwei Dateien, beide in `inhalt/`:
   wichtigste Zeile:
 
   ```typst
-  fassung: "eingereicht",   // oder "genehmigt"
+  fassung: "genehmigt",
   ```
 
-  Sie schaltet zwischen der Fassung für den Promotionsausschuss und der
-  gedruckten Fassung für die Reihe um — mit allem, was daran hängt:
-  Deckblatt, Erklärungen, Lebenslauf.
+  So entsteht das Buch der Reihe. Die Fassung für den Promotionsausschuss baut
+  `.\template\gutachten.ps1` aus denselben Angaben — mit allem, was daran
+  hängt: DIN A4, Deckblatt, Erklärungen, Lebenslauf.
 
 - **`inhalt/buchdaten.typ`** — Angaben für den Umschlag, vor allem die
   Seitenzahl des Buchblocks. Aus ihr rechnet die Vorlage die Rückenstärke.
@@ -220,6 +221,7 @@ template/        ← die Vorlage. Wird per git merge aktualisiert.
   ISOcoated_v2_300_eci.icc Ausgabebedingung für den Druck
   requirements.txt Python-Pakete der Skripte
   bauen.ps1  bauen.sh  baut alles und prüft alles (Windows / macOS+Linux)
+  gutachten.ps1  gutachten.sh  baut die Gutachterfassung in DIN A4
 docs/            Anleitung, Hintergründe, Vorschaubilder
 build/           die fertigen Dateien
 ```

@@ -13,7 +13,7 @@
 // ===========================================================================
 
 #import "isem.typ": *
-#import "tuhh.typ": deckblatt, deckblatt-rueckseite, eidesstattliche-erklaerung, pruefe, regeln
+#import "tuhh.typ": deckblatt, deckblatt-rueckseite, angaben-fuer-fassung, eidesstattliche-erklaerung, pruefe, regeln
 #import "impressum.typ": impressumsseite, schmutztitel
 #import "bezeichner.typ": bezeichner
 
@@ -31,6 +31,10 @@
   anhaenge: (),
   body,
 ) = {
+  // `--input fassung=eingereicht` macht aus denselben Angaben die
+  // Gutachterfassung.
+  let diss = angaben-fuer-fassung(diss)
+
   // Bricht ab, wenn Bestandteile und Fassung nicht zusammenpassen.
   pruefe(diss)
 

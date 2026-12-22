@@ -263,12 +263,6 @@ Zeile in die Kapitelliste eintragen — Titel, Kennung, Datei.
 
 ### 4.1 Die wichtigste Variable: `fassung`
 
-In `inhalt/angaben.typ`:
-
-```typst
-fassung: "eingereicht",   // oder "genehmigt"
-```
-
 Die TUHH kennt genau zwei Fassungen, und sie unterscheiden sich nicht im
 Inhalt, sondern im Vorspann:
 
@@ -279,16 +273,50 @@ Inhalt, sondern im Vorspann:
 | Jahreszahl | Jahr der Einreichung | Jahr der **Veröffentlichung**, nicht der Prüfung |
 | Betreuung auf dem Deckblatt | ja | nein |
 | Vorwort, Danksagung, Widmung, Motto | **verboten** | erlaubt |
+| Schmutztitel, Impressum, Vorwort des Herausgebers | entfallen | Teil der Reihe |
 | Zusammenfassung | **Pflicht** | erlaubt |
-| Lebenslauf | **Pflicht**, letzte bedruckte Seite | optional |
+| Lebenslauf | **Pflicht**, letzte bedruckte Seite, lückenlos ab der Grundschule | optional |
+| Eidesstattliche Erklärung | separate Anlage zum Antrag, nicht eingebunden | nicht verlangt |
+| Eigene Veröffentlichungen | separate Anlage zum Antrag | nach Leitfaden nicht als eigene Liste |
+| Format | DIN A4, ohne Umschlag (Vorgabe des Instituts) | DIN A5 mit Umschlag der Reihe |
 
-Du musst dir das nicht merken: Wenn du etwas einschaltest, das in der
-gewählten Fassung nicht zulässig ist, bricht Typst mit einer Meldung ab, die
-sagt, was zu tun ist. Beispiel:
+**Die Gutachterfassung baust du mit einem eigenen Befehl:**
+
+```powershell
+.\template\gutachten.ps1          # unter macOS/Linux: ./template/gutachten.sh
+```
+
+In `inhalt/` stellst du dafür nichts um. `fassung` bleibt auf `"genehmigt"`;
+das Skript lässt weg, was nicht hineingehört, und ergänzt, was Pflicht ist.
+Weicht das Jahr der Einreichung vom Jahr der Veröffentlichung ab, trägst du es
+als `jahr_einreichung` ein. Das Ergebnis ist
+`build/Gutachterversion/dissertation.pdf`: doppelseitig, zum Drucken und zum
+Verschicken, damit die Seitenzahlen auf Papier und im PDF übereinstimmen.
+
+Der Satz ist derselbe wie im Buch, nur um den Faktor 1,2 größer: Die
+Grundschrift steht in 12 pt, die Fußnoten in 10,8 pt. Zeilen brechen wie im
+Buch um, und Abbildungen mit fester Breite passen ohne Änderung. Auf die Seite
+gehen aber 45 statt 38 Zeilen – die **Seitenzahlen der Gutachterfassung gelten
+also nicht für das Buch**. Bilder verlieren durch die Vergrößerung ein
+Sechstel ihrer Auflösung, aus 300 dpi werden 250 dpi.
+
+Beim Schreiben zeigt `typst watch` dieselbe Fassung noch unvergrößert, wenn du
+`--input fassung=eingereicht --input ausgabe=druck --input farbraum=rgb`
+anhängst.
+
+**Separat zum Antrag, nicht in die Arbeit:** eidesstattliche Erklärung auf dem
+Formblatt der TUHH (zwei Seiten), Kurzfassung auf höchstens einer Seite DIN A4,
+Abstract in Deutsch und Englisch mit je etwa fünf Zeilen, Liste der eigenen
+Publikationen und Anzeige eingeflossener studentischer Arbeiten (jeweils
+gegebenenfalls als Nullmeldung).
+
+Stellst du `fassung` in `angaben.typ` von Hand auf `"eingereicht"`, bleibt es
+bei DIN A5. Dann schaltest du die Teile selbst, und Typst bricht mit einer
+Meldung ab, wenn etwas nicht zulässig ist. Beispiel:
 
 ```
 error: angaben.typ: Vorwort ist in der eingereichten Fassung nicht zulässig
-       (TUHH-Leitfaden: kein persönlicher Vorspann).
+       (docs/ANLEITUNG.md, Abschnitt 4.1).
        mit_vorwort auf false setzen oder fassung auf "genehmigt" ändern.
 ```
 
@@ -959,6 +987,7 @@ inhalt-vorlage/               ← das Beispiel. Wird per git merge aktualisiert;
 
 template/                     ← die Vorlage. Wird per git merge aktualisiert.
   bauen.ps1  bauen.sh         baut alles und prüft alles (Windows / macOS+Linux)
+  gutachten.ps1  gutachten.sh baut die Gutachterfassung in DIN A4
   ISEM-Zitationsstil.csl      Zitierstil des Instituts
   ISOcoated_v2_300_eci.icc    Ausgabebedingung für den Druck
   buecher_mit_hardcover_...pdf  Datenblatt der Druckerei

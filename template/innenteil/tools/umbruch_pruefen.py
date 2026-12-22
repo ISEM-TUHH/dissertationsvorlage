@@ -3,6 +3,11 @@
 echten Text sehen kann.
 
     python tools/umbruch_pruefen.py [../build/Druckversion/innenteil.pdf]
+    python tools/umbruch_pruefen.py build/_satz-gutachten.pdf 1.2
+
+Das zweite Argument ist der Faktor, um den die Datei danach vergroeszert wird
+(a4_datei.py). Die Bildaufloesung wird auf dem Papier gemessen: Bei 1,2 werden
+aus 300 dpi 250 dpi, und so tief liegt dann auch die Schwelle.
 
 Geprueft wird, was im Buchsatz als Fehler gilt:
 
@@ -45,7 +50,8 @@ os.chdir(os.path.join(_wurzel, _inhalt))
 MM = 72.0 / 25.4
 GRUNDSCHRIFT = 10.0
 EINZUG = 10.0            # 1 em bei 10 pt
-MINDEST_DPI = 300.0
+FAKTOR = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
+MINDEST_DPI = 300.0 / FAKTOR
 MAX_TRENNUNGEN = 3       # Zeilen mit Trennstrich untereinander
 
 pfad = sys.argv[1] if len(sys.argv) > 1 else "../build/Druckversion/innenteil.pdf"
@@ -184,9 +190,9 @@ def auswerten(d, von, bis):
             if r.width <= 0 or r.height <= 0:
                 continue
             dpi = min(info["width"] / (r.width / 72.0),
-                      info["height"] / (r.height / 72.0))
+                      info["height"] / (r.height / 72.0)) / FAKTOR
             if dpi < MINDEST_DPI - 1:
-                melde("Bild unter 300 dpi", seite.number + 1, "%.0f dpi" % dpi)
+                melde("Bild unter %.0f dpi" % MINDEST_DPI, seite.number + 1, "%.0f dpi" % dpi)
 
 
 d = fitz.open(pfad)
