@@ -39,6 +39,18 @@
 // `typst compile --input ausgabe=druck` setzt doppelseitig fuer den Druck.
 #let ist-druck = sys.inputs.at("ausgabe", default: "online") == "druck"
 
+// ── Gutachterfassung ──────────────────────────────────────────────────────
+// `--input fassung=eingereicht` setzt die Gutachterfassung fuer DIN A4.
+//
+// Gesetzt wird sie nicht in A4, sondern auf einer Seite von 175 x 247,5 mm;
+// tools/a4_datei.py vergroeszert die fertige Datei um den Faktor 1,2 auf
+// 210 x 297 mm. Satzbreite, Schriftgrade und Raster sind damit im Satz
+// dieselben wie im Buch: Zeilen brechen gleich um, und Abbildungen mit
+// fester Breite passen in beide Fassungen. Auf dem Papier steht die
+// Grundschrift in 12 pt, die Fusznoten in 10,8 pt. Gebaut wird mit
+// template/gutachten.ps1 (oder .sh).
+#let gutachten-satz = sys.inputs.at("fassung", default: "") == "eingereicht"
+
 // ── Inhaltsordner ─────────────────────────────────────────────────────────
 // Die Arbeit liegt in inhalt/; solange es den Ordner nicht gibt (im frisch
 // geklonten Vorlagen-Repositorium), springt der Bau auf das Beispiel in
@@ -95,15 +107,20 @@
 // Im Druck wechseln Bund- und Auszensteg mit der Seite. Am Bildschirm wird
 // nicht geblaettert, sondern gescrollt - dort stehen die Raender gleich, sonst
 // springt der Text von Seite zu Seite.
-#let seiten-breite = 148mm
-#let seiten-hoehe = 210mm
-#let inner-margin = 18mm // Bundsteg
-#let outer-margin = 11mm // Auszensteg
+//
+// Die Gutachterfassung hat dieselbe Satzbreite (119 mm), aber breitere Stege
+// und 45 statt 38 Zeilen. In A4, also mal 1,2: Satz 143 mm, Bund 40 mm,
+// auszen 28 mm, Kopf 24 mm, Fusz 27 mm. Der Bund ist deutlich breiter, weil
+// eine Klebebindung sich nicht flach aufschlagen laeszt.
+#let seiten-breite = if gutachten-satz { 175mm } else { 148mm }
+#let seiten-hoehe = if gutachten-satz { 247.5mm } else { 210mm }
+#let inner-margin = if gutachten-satz { 33mm } else { 18mm } // Bundsteg
+#let outer-margin = if gutachten-satz { 23mm } else { 11mm } // Auszensteg
 #let online-margin = (inner-margin + outer-margin) / 2 // 14,5 mm, mittig
 // Kopf- und Fuszsteg sind so gewaehlt, dass die erste Grundlinie auf
 // 19,35 mm liegt und 38 Zeilen auf die Seite gehen - beides wie gemessen.
-#let page-top-margin = 16mm
-#let page-bottom-margin = 20.95mm
+#let page-top-margin = if gutachten-satz { 20mm } else { 16mm }
+#let page-bottom-margin = if gutachten-satz { 22.5mm } else { 20.95mm }
 #let satz-breite = seiten-breite - inner-margin - outer-margin // 119 mm
 #let page-body-height = seiten-hoehe - page-top-margin - page-bottom-margin // 171 mm
 

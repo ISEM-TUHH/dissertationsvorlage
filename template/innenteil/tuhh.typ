@@ -31,11 +31,15 @@
     betreuung-auf-deckblatt: true,
     jahr-bedeutung: "Jahr der Einreichung",
     widmung: "verboten",
+    motto: "verboten",
+    herausgebervorwort: "verboten",
     vorwort: "verboten",
     danksagung: "verboten",
     zusammenfassung: "pflicht",
     lebenslauf: "pflicht",
     schmutztitel: "verboten",
+    impressum: "verboten",
+    eidesstattliche-erklaerung: "verboten", // separate Anlage zum Antrag
   ),
   genehmigt: (
     deckblatt: "genehmigte",
@@ -43,13 +47,57 @@
     betreuung-auf-deckblatt: false,
     jahr-bedeutung: "Jahr der Veröffentlichung, nicht der mündlichen Prüfung",
     widmung: "erlaubt",
+    motto: "erlaubt",
+    herausgebervorwort: "erlaubt",
     vorwort: "erlaubt",
     danksagung: "erlaubt",
     zusammenfassung: "erlaubt",
     lebenslauf: "erlaubt",
     schmutztitel: "erlaubt",
+    impressum: "erlaubt",
+    eidesstattliche-erklaerung: "erlaubt",
   ),
 )
+
+// Schalter in angaben.typ, Regel in `regeln`, Name in der Meldung.
+#let geregelte-teile = (
+  ("mit_widmung", "widmung", "Widmung"),
+  ("mit_motto", "motto", "Motto"),
+  ("mit_herausgebervorwort", "herausgebervorwort", "Vorwort des Herausgebers"),
+  ("mit_vorwort", "vorwort", "Vorwort"),
+  ("mit_danksagung", "danksagung", "Danksagung"),
+  ("mit_zusammenfassung", "zusammenfassung", "Kurzfassung"),
+  ("mit_lebenslauf", "lebenslauf", "Lebenslauf"),
+  ("mit_schmutztitel", "schmutztitel", "Schmutztitel"),
+  ("mit_impressum", "impressum", "Impressum der Reihe"),
+  ("mit_eidesstattliche_erklaerung", "eidesstattliche-erklaerung", "Eidesstattliche Erklärung"),
+)
+
+/// Wendet `--input fassung=...` auf die Angaben an. So entsteht die
+/// Gutachterfassung aus denselben Angaben wie das Buch, ohne dass in
+/// angaben.typ etwas umgestellt wird: Was die Fassung verbietet, entfaellt,
+/// was sie verlangt, kommt hinzu. Ohne die Eingabe bleiben die Angaben, wie
+/// sie sind, und `pruefe` meldet, was nicht zusammenpasst.
+#let angaben-fuer-fassung(d) = {
+  let fassung = sys.inputs.at("fassung", default: none)
+  if fassung == none { return d }
+  if fassung not in regeln {
+    panic("--input fassung muss \"eingereicht\" oder \"genehmigt\" sein, ist aber \"" + fassung + "\".")
+  }
+  let neu = (fassung: fassung)
+  for (feld, regel, _) in geregelte-teile {
+    let zustand = regeln.at(fassung).at(regel)
+    if zustand == "verboten" { neu.insert(feld, false) }
+    if zustand == "pflicht" { neu.insert(feld, true) }
+  }
+  if fassung == "eingereicht" {
+    // Die eigenen Publikationen sind eine separate Anlage zum Antrag.
+    neu.insert("mit_eigene_veroeffentlichungen", false)
+    let jahr = d.at("jahr_einreichung", default: none)
+    if jahr != none { neu.insert("jahr", jahr) }
+  }
+  d + neu
+}
 
 /// Prueft die Angaben gegen die Regeln der gewaehlten Fassung und bricht
 /// mit einer erklaerenden Meldung ab, wenn etwas nicht zusammenpasst.
@@ -59,21 +107,13 @@
   }
   let r = regeln.at(d.fassung)
 
-  let teile = (
-    ("mit_widmung", "widmung", "Widmung"),
-    ("mit_vorwort", "vorwort", "Vorwort"),
-    ("mit_danksagung", "danksagung", "Danksagung"),
-    ("mit_zusammenfassung", "zusammenfassung", "Kurzfassung"),
-    ("mit_lebenslauf", "lebenslauf", "Lebenslauf"),
-    ("mit_schmutztitel", "schmutztitel", "Schmutztitel"),
-  )
-  for (feld, regel, name) in teile {
-    let an = d.at(feld)
+  for (feld, regel, name) in geregelte-teile {
+    let an = d.at(feld, default: false)
     let zustand = r.at(regel)
     if an and zustand == "verboten" {
       panic(
         "angaben.typ: " + name + " ist in der eingereichten Fassung nicht zulässig "
-          + "(TUHH-Leitfaden: kein persönlicher Vorspann). "
+          + "(docs/ANLEITUNG.md, Abschnitt 4.1). "
           + feld + " auf false setzen oder fassung auf \"genehmigt\" ändern.",
       )
     }
