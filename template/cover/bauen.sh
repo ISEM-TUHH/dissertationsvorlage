@@ -31,7 +31,9 @@ typst compile --root ../.. --input "inhalt=$inhalt" --input hilfslinien=ja umsch
 echo "Bildschirmfassung (RGB, Titelseite vorn / Rueckseite hinten) ..."
 typst compile --root ../.. --input "inhalt=$inhalt" --input farbraum=rgb bildschirm.typ ../../build/Onlineversion/umschlag.pdf
 
+# Ein Befund der Pruefungen bricht den Bau nicht ab (|| true): So laufen immer
+# alle, wie unter Windows. Fehler beim Setzen brechen weiterhin ab.
 echo ""
-"$py" tools/pruefen.py
+"$py" tools/pruefen.py || true
 echo ""
-"$py" tools/vergleich.py
+"$py" tools/vergleich.py || true

@@ -33,13 +33,15 @@ typst compile --root .. --input "inhalt=$inhalt" --input ausgabe=druck main.typ 
 echo "Druckfassung (CMYK, 154 x 216 mm mit 3 mm Beschnitt) ..."
 "$py" ../template/innenteil/tools/druckdatei.py build/_satz-druck.pdf ../build/Druckversion/innenteil.pdf
 
+# Ein Befund der Pruefungen bricht den Bau nicht ab (|| true): So laufen immer
+# alle, wie unter Windows. Fehler beim Setzen brechen weiterhin ab.
 echo ""
-"$py" ../template/innenteil/tools/pruefen.py
+"$py" ../template/innenteil/tools/pruefen.py || true
 echo ""
-"$py" ../template/innenteil/tools/tuhh_pruefen.py ../build/Onlineversion/innenteil.pdf
+"$py" ../template/innenteil/tools/tuhh_pruefen.py ../build/Onlineversion/innenteil.pdf || true
 
 echo ""
-"$py" ../template/innenteil/tools/umbruch_pruefen.py ../build/Druckversion/innenteil.pdf
+"$py" ../template/innenteil/tools/umbruch_pruefen.py ../build/Druckversion/innenteil.pdf || true
 
 # Offene Stellen, Lebenslauf, Literatur. Solange geschrieben wird, ist hier
 # naturgemaesz etwas offen - deshalb kein Abbruch.
