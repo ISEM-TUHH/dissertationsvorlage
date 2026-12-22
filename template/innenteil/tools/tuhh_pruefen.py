@@ -227,22 +227,18 @@ for ok, text, q, hart in befunde:
 
 print("""
 Nicht maschinell prüfbar - bleibt menschliche Aufgabe:
-  - Lückenlosigkeit und Aktualität des Lebenslaufs (Lücken über 2-3 Monate
-    müssen benannt sein)
+  - Aktualität des Lebenslaufs (Lücken meldet abgabe_pruefen.py)
   - Lesbarkeit der Schrift IN den Abbildungen beim A5-Druck, beschriftete
     Achsen, keine unscharfen Abbildungen
   - Quellenangabe für alle übernommenen Abbildungen
-  - Vollständigkeit und Einheitlichkeit des Literaturverzeichnisses:
-    keine Insider-Kürzel, Autorenlisten ungekürzt (kein "et al."),
-    DOI entweder überall oder nirgends, Online-Quellen mit Abrufdatum
+  - Richtigkeit des Literaturverzeichnisses, keine Insider-Kürzel (gekürzte
+    Autorenlisten, DOI und Abrufdaten meldet abgabe_pruefen.py)
   - Kennzeichnung von Textrecycling, Hinweis im Vorwort
   - Dauerhafte Verfügbarkeit verlinkter Materialien
 """.rstrip())
 if fassung == "eingereicht":
-    print("""  - Lebenslauf beginnt mit der Grundschule (Muster 1d_b)
-  - Separate Anlagen zum Antrag: eidesstattliche Erklärung (Formblatt, zwei
-    Seiten), Kurzfassung auf einer Seite DIN A4, Abstract deutsch/englisch,
-    eigene Publikationen, eingeflossene studentische Arbeiten""")
+    print("""  - Eidesstattliche Erklärung auf dem Formblatt der TUHH beilegen (zwei
+    Seiten); die übrigen Anlagen baut gutachten.ps1 mit""")
 else:
     print("  - Digitale Vorprüfung beim Prüfungsamt VOR dem Druck (neu seit 08/2026)")
 

@@ -8,8 +8,9 @@
 # Ergebnis
 #   build\Gutachterversion\dissertation.pdf   doppelseitig, zum Drucken und
 #                                             als PDF fuer das Pruefungsamt
+#   build\Gutachterversion\Anlagen\          die separaten Anlagen zum Antrag
 #
-# Es ist bewusst nur eine Datei: So stimmen die Seitenzahlen im gedruckten
+# Die Arbeit selbst ist bewusst nur eine Datei: So stimmen die Seitenzahlen im gedruckten
 # Exemplar und im PDF ueberein.
 
 $ErrorActionPreference = "Stop"
@@ -39,10 +40,16 @@ try {
   Write-Host ""
   python "$werkzeuge/tuhh_pruefen.py" $ziel eingereicht
   $beanstandet = $LASTEXITCODE -ne 0
+  Write-Host ""
+  python "$werkzeuge/abgabe_pruefen.py" $ziel eingereicht
+  $beanstandet = $beanstandet -or $LASTEXITCODE -ne 0
+  Write-Host ""
+  python "$werkzeuge/anlagen.py" ../build/Gutachterversion/Anlagen
+  $beanstandet = $beanstandet -or $LASTEXITCODE -ne 0
 } finally { Pop-Location }
 
 if ($beanstandet) {
-  Write-Host "`nGebaut, aber die Formalia stimmen noch nicht - siehe [!!] oben: build\Gutachterversion\dissertation.pdf" -ForegroundColor Yellow
+  Write-Host "`nGebaut, aber noch nicht abgabereif - siehe [!!] oben: build\Gutachterversion\dissertation.pdf" -ForegroundColor Yellow
   exit 1
 }
 Write-Host "`nFertig: build\Gutachterversion\dissertation.pdf" -ForegroundColor Green

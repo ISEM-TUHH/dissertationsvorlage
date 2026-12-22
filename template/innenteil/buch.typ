@@ -190,11 +190,18 @@
   ]
 
   // ═══ Verzeichnisse ═════════════════════════════════════════════════════
-  if diss.mit_abbildungsverzeichnis { list-page(t.abbildungen, image, t.abbildung) }
-  if diss.mit_tabellenverzeichnis { list-page(t.tabellen, table, t.tabelle) }
-  if diss.mit_formelzeichen { acronym-page(titel: t.formelzeichen, formelzeichen) }
-  if diss.mit_abkuerzungen { acronym-page(titel: t.abkuerzungen, abkuerzungen) }
-  if diss.mit_glossar { definitionen-page(titel: t.glossar) }
+  // Nur das erste beginnt auf einer neuen Seite, die uebrigen schlieszen an:
+  // Sie fuellen selten eine Seite, und jedes auf eine eigene rechte Seite zu
+  // setzen kostet im Druck fuer jedes zwei.
+  let anschliessen = diss.at("verzeichnisse_fortlaufend", default: true)
+  let verzeichnisse = (
+    ("mit_abbildungsverzeichnis", a => list-page(t.abbildungen, image, t.abbildung, anschluss: a)),
+    ("mit_tabellenverzeichnis", a => list-page(t.tabellen, table, t.tabelle, anschluss: a)),
+    ("mit_formelzeichen", a => acronym-page(titel: t.formelzeichen, formelzeichen, anschluss: a)),
+    ("mit_abkuerzungen", a => acronym-page(titel: t.abkuerzungen, abkuerzungen, anschluss: a)),
+    ("mit_glossar", a => definitionen-page(titel: t.glossar, anschluss: a)),
+  ).filter(v => diss.at(v.first()))
+  for (i, (_, setze)) in verzeichnisse.enumerate() { setze(anschliessen and i > 0) }
 
   // ═══ Erklaerungen ══════════════════════════════════════════════════════
   if diss.mit_ki_erklaerung [

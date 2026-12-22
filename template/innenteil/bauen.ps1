@@ -41,6 +41,11 @@ python ../template/innenteil/tools/tuhh_pruefen.py ../build/Onlineversion/innent
 Write-Host ""
 python ../template/innenteil/tools/umbruch_pruefen.py ../build/Druckversion/innenteil.pdf
 
+# Offene Stellen, Lebenslauf, Literatur. Solange geschrieben wird, ist hier
+# naturgemaesz etwas offen - deshalb kein Abbruch.
+Write-Host ""
+python ../template/innenteil/tools/abgabe_pruefen.py ../build/Onlineversion/innenteil.pdf
+
 # Schreibweisen nach DIN 5008 und DIN 1301, die der Satz nicht selbst richten kann
 Write-Host ""
 python ../template/innenteil/tools/din_pruefen.py

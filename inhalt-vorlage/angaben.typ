@@ -95,10 +95,13 @@
   mit_formelzeichen: true, // Symbol-/Formelzeichenverzeichnis
   mit_abkuerzungen: true,
   mit_glossar: true, // Verzeichnis der Definitionen
+  // Verzeichnisse von den Abbildungen bis zum Glossar untereinander setzen.
+  // false = jedes beginnt auf einer eigenen (im Druck rechten) Seite.
+  verzeichnisse_fortlaufend: true,
   mit_ki_erklaerung: true, // Erklärung zur Nutzung generativer KI
-  mit_eidesstattliche_erklaerung: true, // nur genehmigte Fassung; beim
-  //                              Einreichen ist das Formblatt der TUHH eine
-  //                              separate Anlage zum Antrag
+  mit_eidesstattliche_erklaerung: false, // im Buch nicht verlangt; beim
+  //                              Einreichen ist das Formblatt der TUHH samt
+  //                              Belehrung eine separate Anlage zum Antrag
   // (danach folgt der Anhang, falls main.typ einen enthält)
   mit_lebenslauf: false, // eingereichte Fassung: Pflicht, letzte Seite
 

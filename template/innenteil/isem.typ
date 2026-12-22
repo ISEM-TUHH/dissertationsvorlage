@@ -1261,8 +1261,12 @@
 /// Kopfsteg. `verzeichnet: true` nimmt den Teil ins Inhaltsverzeichnis auf -
 /// so wie es die Referenz fuer Anhang, Literatur- und Verzeichnisteile tut,
 /// nicht aber fuer Kurzfassung, Abstract, Vorwort und Danksagung.
-#let front-heading(title, verzeichnet: false) = [
-  #neue-seite()
+///
+/// `anschluss: true` setzt den Teil unter den vorigen, statt eine neue Seite
+/// zu beginnen - fuer die kurzen Verzeichnisse. Davor stehen drei
+/// Rasterzeilen; am Seitenanfang fallen sie weg (`weak`).
+#let front-heading(title, verzeichnet: false, anschluss: false) = [
+  #if anschluss { v(3 * raster + raster-phase, weak: true) } else { neue-seite() }
   #metadata("abschnittsanfang")<isem-abschnittsanfang>
   #heading(level: 1, outlined: verzeichnet, numbering: none, bookmarked: true)[#title]
 ]
@@ -1381,8 +1385,8 @@
 ]
 
 /// Abbildungs- oder Tabellenverzeichnis. `art` ist `image` oder `table`.
-#let list-page(title, art, kind-name) = [
-  #front-heading(title, verzeichnet: true)
+#let list-page(title, art, kind-name, anschluss: false) = [
+  #front-heading(title, verzeichnet: true, anschluss: anschluss)
   // Solange das Verzeichnis gesetzt wird, unterdrueckt `bildquelle()` die
   // Zitate in den Beschriftungen - Quellen stehen bei der Abbildung, nicht
   // hier.
@@ -1428,8 +1432,8 @@
 ///
 /// Gebaut wie die uebrigen Verzeichnisse, nur dass die Eintraege nicht aus
 /// Abbildungen stammen, sondern aus den Marken der Definitionskaesten.
-#let definitionen-page(titel: "Glossar") = [
-  #front-heading(titel, verzeichnet: true)
+#let definitionen-page(titel: "Glossar", anschluss: false) = [
+  #front-heading(titel, verzeichnet: true, anschluss: anschluss)
   #verzeichnis-satz(context {
     let eintraege = query(<isem-definition>)
     if eintraege.len() == 0 [
@@ -1455,8 +1459,8 @@
 ]
 
 /// Abkuerzungs- oder Formelzeichenverzeichnis.
-#let acronym-page(items, titel: "Abkürzungsverzeichnis") = [
-  #front-heading(titel, verzeichnet: true)
+#let acronym-page(items, titel: "Abkürzungsverzeichnis", anschluss: false) = [
+  #front-heading(titel, verzeichnet: true, anschluss: anschluss)
   #verzeichnis-satz(table(
     columns: (28mm, 1fr),
     inset: (x: 0pt, y: 0pt),
@@ -1530,6 +1534,17 @@
   #front-heading(titel, verzeichnet: verzeichnet)
   #body
 ]
+
+// ═══ Offene Stellen ════════════════════════════════════════════════════════
+
+/// Markiert eine offene Stelle: rot hinterlegt und im PDF nicht zu
+/// uebersehen. Vor der Abgabe listet tools/abgabe_pruefen.py alle auf.
+///
+///     Die Studie umfasste #todo[Anzahl] Personen.
+#let todo(body) = {
+  [#metadata(body) <todo>]
+  highlight(fill: rgb("#fde2e2"), extent: 1pt, text(fill: rgb("#b00020"))[TODO: #body])
+}
 
 // ═══ Auszeichnungen im Text ════════════════════════════════════════════════
 
