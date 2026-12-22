@@ -35,7 +35,7 @@ try {
   Invoke-Schritt { python "$werkzeuge/a4_datei.py" build/_satz-gutachten.pdf $ziel }
 
   Write-Host ""
-  python "$werkzeuge/umbruch_pruefen.py" build/_satz-gutachten.pdf
+  python "$werkzeuge/umbruch_pruefen.py" build/_satz-gutachten.pdf 1.2
   Write-Host ""
   python "$werkzeuge/tuhh_pruefen.py" $ziel eingereicht
   $beanstandet = $LASTEXITCODE -ne 0

@@ -23,7 +23,7 @@ echo "Auf DIN A4 bringen ..."
 "$py" "$werkzeuge/a4_datei.py" build/_satz-gutachten.pdf "$ziel"
 
 echo ""
-"$py" "$werkzeuge/umbruch_pruefen.py" build/_satz-gutachten.pdf || true
+"$py" "$werkzeuge/umbruch_pruefen.py" build/_satz-gutachten.pdf 1.2 || true
 echo ""
 if ! "$py" "$werkzeuge/tuhh_pruefen.py" "$ziel" eingereicht; then
   echo ""
