@@ -175,6 +175,7 @@ cd inhalt
 python ../template/innenteil/tools/pruefen.py           # Druckvorgaben: Format, Beschnitt, Farbe, Schriften
 python ../template/innenteil/tools/tuhh_pruefen.py      # Formalia der TUHH
 python ../template/innenteil/tools/umbruch_pruefen.py   # Hurenkinder, Schusterjungen, Trennungen
+python ../template/innenteil/tools/abgabe_pruefen.py    # offene Stellen, Lebenslauf, Literaturangaben
 python ../template/innenteil/tools/din_pruefen.py       # Schreibweisen nach DIN 5008 und DIN 1301 im Quelltext
 ```
 
@@ -221,7 +222,7 @@ template/        ← die Vorlage. Wird per git merge aktualisiert.
   ISOcoated_v2_300_eci.icc Ausgabebedingung für den Druck
   requirements.txt Python-Pakete der Skripte
   bauen.ps1  bauen.sh  baut alles und prüft alles (Windows / macOS+Linux)
-  gutachten.ps1  gutachten.sh  baut die Gutachterfassung in DIN A4
+  gutachten.ps1  gutachten.sh  baut die Gutachterfassung in DIN A4 und die Anlagen
 docs/            Anleitung, Hintergründe, Vorschaubilder
 build/           die fertigen Dateien
 ```

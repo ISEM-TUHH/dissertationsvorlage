@@ -25,9 +25,15 @@ echo "Auf DIN A4 bringen ..."
 echo ""
 "$py" "$werkzeuge/umbruch_pruefen.py" build/_satz-gutachten.pdf 1.2 || true
 echo ""
-if ! "$py" "$werkzeuge/tuhh_pruefen.py" "$ziel" eingereicht; then
+beanstandet=0
+"$py" "$werkzeuge/tuhh_pruefen.py" "$ziel" eingereicht || beanstandet=1
+echo ""
+"$py" "$werkzeuge/abgabe_pruefen.py" "$ziel" eingereicht || beanstandet=1
+echo ""
+"$py" "$werkzeuge/anlagen.py" ../build/Gutachterversion/Anlagen || beanstandet=1
+if [ "$beanstandet" = 1 ]; then
   echo ""
-  echo "Gebaut, aber die Formalia stimmen noch nicht - siehe [!!] oben: build/Gutachterversion/dissertation.pdf"
+  echo "Gebaut, aber noch nicht abgabereif - siehe [!!] oben: build/Gutachterversion/dissertation.pdf"
   exit 1
 fi
 

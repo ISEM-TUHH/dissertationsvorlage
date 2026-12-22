@@ -304,11 +304,23 @@ Beim Schreiben zeigt `typst watch` dieselbe Fassung noch unvergrößert, wenn du
 `--input fassung=eingereicht --input ausgabe=druck --input farbraum=rgb`
 anhängst.
 
-**Separat zum Antrag, nicht in die Arbeit:** eidesstattliche Erklärung auf dem
-Formblatt der TUHH (zwei Seiten), Kurzfassung auf höchstens einer Seite DIN A4,
-Abstract in Deutsch und Englisch mit je etwa fünf Zeilen, Liste der eigenen
-Publikationen und Anzeige eingeflossener studentischer Arbeiten (jeweils
-gegebenenfalls als Nullmeldung).
+**Separat zum Antrag, nicht in die Arbeit:** Diese Anlagen baut das Skript
+gleich mit, je eine Datei in `build/Gutachterversion/Anlagen/`:
+
+| Anlage | Text aus `inhalt/` | Umfang |
+|---|---|---|
+| Kurzfassung | `titelei/zusammenfassung.typ` | höchstens eine Seite DIN A4 |
+| Abstract für die Bibliothek | `anlagen/abstract_de.typ`, `anlagen/abstract_en.typ` | je etwa fünf Zeilen |
+| Eigene Publikationen | `titelei/eigene_veroeffentlichungen.typ` | alle aus der Promotionszeit |
+| Eingeflossene studentische Arbeiten | `anlagen/eingeflossene_arbeiten.typ` | nur Arbeiten, deren Inhalte in die Dissertation **eingeflossen** sind, nicht alle betreuten |
+
+Hast du nichts zu melden, lässt du die Datei der jeweiligen Liste leer. Daraus
+wird die verlangte Nullmeldung. Fehlt eine Datei, meldet das Skript es; kopiere
+sie dann aus `inhalt-vorlage/`. Verweise und Zitate (`@…`) funktionieren in
+diesen Texten nicht, weil die Anlagen ohne die Arbeit gesetzt werden.
+
+Selbst beilegen musst du die eidesstattliche Erklärung auf dem Formblatt der
+TUHH (zwei Seiten mit Belehrung).
 
 Stellst du `fassung` in `angaben.typ` von Hand auf `"eingereicht"`, bleibt es
 bei DIN A5. Dann schaltest du die Teile selbst, und Typst bricht mit einer
@@ -362,7 +374,7 @@ Betreute Abschlussarbeiten                 │
 Abbildungs-, Tabellenverzeichnis           │
 Formelzeichen, Abkürzungen, Glossar        │
 KI-Erklärung                               │
-Eidesstattliche Erklärung (TUHH-Formular)  │
+Eidesstattliche Erklärung (abgeschaltet)   │
 Anhang (Trennseite mit Einführung)         │
   A  Erster Anhang                         │
   B  Zweiter Anhang                        │
@@ -380,6 +392,11 @@ mit_motto: false,
 mit_formelzeichen: true,
 ```
 
+Die Verzeichnisse von den Abbildungen bis zum Glossar stehen untereinander,
+weil sie selten eine Seite füllen. Mit `verzeichnisse_fortlaufend: false`
+beginnt jedes auf einer eigenen Seite. Beides ändert den Umfang, also danach
+`seiten` in `buchdaten.typ` prüfen.
+
 Eigene Veröffentlichungen (`titelei/eigene_veroeffentlichungen.typ`) und
 betreute Abschlussarbeiten (`titelei/studentische_arbeiten.typ`) werden wie
 das Literaturverzeichnis gesetzt: je Eintrag ein Absatz, Autor und Jahr fett.
@@ -388,8 +405,11 @@ das Literaturverzeichnis gesetzt: je Eintrag ein Absatz, Autor und Jahr fett.
 *Mustermann, M., & Bursac, N. (2026).* Titel des Artikels. _Zeitschrift_, …
 ```
 
-Die eidesstattliche Erklärung ist das Formular der Geschäftsstelle des
-Promotionsausschusses mit Logo und festem Wortlaut. Sie steht in der Vorlage
+Die eidesstattliche Erklärung ist abgeschaltet, weil sie im Buch nicht
+verlangt wird. Mit `mit_eidesstattliche_erklaerung: true` erscheint das
+Formular der Geschäftsstelle des Promotionsausschusses mit Logo und festem
+Wortlaut, aber ohne die Belehrung. Es ersetzt also nicht das Formblatt zum
+Antrag. Das Formular steht in der Vorlage
 (`template/innenteil/tuhh.typ`), nicht im Inhaltsordner — es gibt dort nichts
 auszufüllen außer der Unterschrift auf dem Ausdruck.
 
@@ -818,7 +838,19 @@ nicht um.
 | `template/innenteil/tools/pruefen.py` | Innenteilformat, Beschnitt, Sicherheitsabstand, 7 mm Falzkante, Bogenteilung, Bildauflösung, CMYK, reines K, OutputIntent, Lesezeichen |
 | `template/innenteil/tools/tuhh_pruefen.py` | die TUHH-Formalia am fertigen PDF |
 | `template/innenteil/tools/umbruch_pruefen.py` | Hurenkinder, Schusterjungen, Trennungen über den Seitenumbruch, Trennungsleitern, kurze Schlusszeilen, Bildauflösung |
+| `template/innenteil/tools/abgabe_pruefen.py` | was vor der Abgabe noch offen ist: markierte Stellen und Platzhalter, Lücken ab drei Monaten im Lebenslauf, gekürzte Autorenlisten, fehlende Abrufdaten und DOI |
 | `template/innenteil/tools/din_pruefen.py` | Schreibweisen nach DIN 5008 und Einheiten nach DIN 1301 in den Quelltexten, die der Satz nicht selbst richten kann (siehe 5.3) |
+
+Offene Stellen markierst du beim Schreiben mit `#todo[...]`. Sie stehen dann
+rot im PDF, und `abgabe_pruefen.py` listet sie mit Seitenzahl auf:
+
+```typst
+Die Studie umfasste #todo[Anzahl] Personen.
+```
+
+Geprüft wird die fertige Datei. Eine offene Stelle in der Danksagung zählt also
+nur beim Buch, nicht in der Gutachterfassung. Die Abfrage der markierten
+Stellen braucht Typst ab 0.15.
 
 Dazu kommen `template/tools/umfang_pruefen.py` (gleicht die Seitenzahl im
 Cover gegen den Innenteil ab), die beiden Umbruch-Helfer
@@ -838,7 +870,7 @@ Hinweis, den du selbst beurteilen musst.
 
 **Wichtig:** Die Skripte prüfen, was maschinell prüfbar ist. Was sie nicht
 können, listen sie am Ende ihrer Ausgabe auf — etwa die Lesbarkeit der
-Schrift *in* deinen Abbildungen oder die Lückenlosigkeit des Lebenslaufs.
+Schrift *in* deinen Abbildungen oder die Aktualität des Lebenslaufs.
 Diese Punkte bleiben deine Aufgabe.
 
 ---
@@ -981,13 +1013,15 @@ inhalt/                       ← DEINE Arbeit (Kopie von inhalt-vorlage/)
   literatur.bib               Quellen (aus Zotero)
   kapitel/                    ← hier schreibst du
   anhang/  titelei/  abbildungen/
+  anlagen/                    Texte für die separaten Anlagen zum Antrag
 
 inhalt-vorlage/               ← das Beispiel. Wird per git merge aktualisiert;
                                 Startpunkt und Referenz, nichts hineinschreiben.
 
 template/                     ← die Vorlage. Wird per git merge aktualisiert.
   bauen.ps1  bauen.sh         baut alles und prüft alles (Windows / macOS+Linux)
-  gutachten.ps1  gutachten.sh baut die Gutachterfassung in DIN A4
+  gutachten.ps1  gutachten.sh baut die Gutachterfassung in DIN A4 und die Anlagen
+  anlagen.typ                 Satz der separaten Anlagen zum Antrag
   ISEM-Zitationsstil.csl      Zitierstil des Instituts
   ISOcoated_v2_300_eci.icc    Ausgabebedingung für den Druck
   buecher_mit_hardcover_...pdf  Datenblatt der Druckerei

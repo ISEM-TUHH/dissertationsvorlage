@@ -11,7 +11,7 @@
 
   // Seitenzahl des gedruckten Buchblocks (Papierseiten, nicht Blätter).
   // Daraus wird die Bundstärke berechnet und daraus das Umschlagformat.
-  seiten: 52,
+  seiten: 44,
 
   // --- Reihe ------------------------------------------------------------
   reihe: "Forschungsberichte des ISEM",

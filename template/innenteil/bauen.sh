@@ -41,6 +41,11 @@ echo ""
 echo ""
 "$py" ../template/innenteil/tools/umbruch_pruefen.py ../build/Druckversion/innenteil.pdf
 
+# Offene Stellen, Lebenslauf, Literatur. Solange geschrieben wird, ist hier
+# naturgemaesz etwas offen - deshalb kein Abbruch.
+echo ""
+"$py" ../template/innenteil/tools/abgabe_pruefen.py ../build/Onlineversion/innenteil.pdf || true
+
 # Schreibweisen nach DIN 5008 und DIN 1301, die der Satz nicht selbst richten kann
 echo ""
 "$py" ../template/innenteil/tools/din_pruefen.py || true
